@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f0f5fd">
   <title>上海停车地图 · ShareSpace</title>
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="shanghai.css?v=destination2">
+  <link rel="stylesheet" href="shanghai.css?v=maps3">
 </head>
 <body>
   <header class="site-header">
@@ -53,8 +53,11 @@
         <option value="monthly">月租最低</option><option value="time">最早可模拟预约</option></select></label>
       <div class="time-filters">
         <label>停车日期<input type="date" name="date"></label>
-        <label>开始时间<select name="start"></select></label>
-        <label>结束时间<select name="end"></select></label>
+        <div class="time-field"><label>开始时间<input type="time" name="start"></label></div>
+        <div class="time-field">
+          <label>结束时间<input type="time" name="end"></label>
+          <label class="midnight-toggle"><input type="checkbox" data-time-midnight>至 24:00</label>
+        </div>
         <button type="button" id="clear-time" class="button secondary">清除时段</button>
       </div>
       <p class="filter-note" id="filter-note" role="status">距离以地图参考点计算；时段筛选依据清单和放假安排推算。</p>
@@ -65,6 +68,7 @@
         <div class="map-toolbar">
           <button id="show-xuhui" class="button secondary" type="button">徐汇区</button>
           <button id="show-shanghai" class="button secondary" type="button">全上海</button>
+          <button id="switch-basemap" class="button secondary" type="button" hidden>切换底图</button>
           <button id="update-reference" class="button secondary" type="button">以地图中心算距离</button>
         </div>
         <div id="map" aria-label="可拖动及缩放的上海地图"></div>
@@ -88,14 +92,15 @@
   </main>
   <script src="vendor/leaflet/leaflet.js"></script>
   <script src="data.js"></script>
-  <script src="catalog/xuhui.js"></script>
+  <script src="catalog/xuhui.js?v=maps3"></script>
   <script src="catalog/xuhui-coordinates.js"></script>
   <script src="catalog/shanghai-malls.js"></script>
   <script src="catalog/shanghai-mall-coordinates.js"></script>
   <script src="parking-catalog.js"></script>
   <script src="destination-search.js"></script>
+  <script src="time-fields.js"></script>
   <script src="booking.js"></script>
-  <script src="map-providers.js"></script>
-  <script src="shanghai.js?v=destination2"></script>
+  <script src="map-providers.js?v=maps3"></script>
+  <script src="shanghai.js?v=maps3"></script>
 </body>
 </html>

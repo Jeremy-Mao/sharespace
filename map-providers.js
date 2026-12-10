@@ -14,17 +14,69 @@
     var map = L.map(container, { minZoom: 8, maxZoom: 19, scrollWheelZoom: false })
       .setView(xuhui, districtZoom());
     L.control.scale({ imperial: false }).addTo(map);
+    map.attributionControl.addAttribution('&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>');
     var tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+      maxZoom: 19
     });
-    var receivedTiles = false;
-    tiles.on('tileload', function () {
-      if (receivedTiles) return;
-      receivedTiles = true;
-      status('OpenStreetMap 底图 · 地图仅标注已核对位置的记录。');
+    var timeout, fallbackLayer, fallbackPromise;
+    var mode = 'online';
+
+    function getFallback() {
+      if (!fallbackPromise) {
+        fallbackPromise = fetch('./catalog/shanghai-basemap.json').then(function (response) {
+          if (!response.ok) throw new Error('Backup basemap not available');
+          return response.json();
+        }).then(function (data) {
+          map.createPane('backup-map').style.zIndex = 250;
+          var renderer = L.canvas({ pane: 'backup-map', padding: 0.2 });
+          var styles = { water: { color: '#81bde9', weight: 4 },
+            primary: { color: '#b38b52', weight: 2 }, secondary: { color: '#9aadc3', weight: 1.2 } };
+          var layer = L.layerGroup();
+          Object.keys(styles).forEach(function (group) {
+            L.polyline(data.lines[group], Object.assign({
+              renderer: renderer, interactive: false, pane: 'backup-map'
+            }, styles[group])).addTo(layer);
+          });
+          data.labels.forEach(function (entry) {
+            var label = document.createElement('span');
+            label.textContent = entry[2];
+            L.marker(entry.slice(0, 2), { interactive: false, keyboard: false, pane: 'backup-map',
+              icon: L.divIcon({ className: 'base-map-label', html: label, iconSize: [85, 18], iconAnchor: [42, 9] })
+            }).addTo(layer);
+          });
+          return layer;
+        });
+      }
+      return fallbackPromise;
+    }
+
+    function showFallback(reason) {
+      if (mode === 'local') return;
+      mode = 'local';
+      clearTimeout(timeout);
+      tiles.remove();
+      status(reason + '，正在加载站内简版底图。');
+      getFallback().then(function (layer) {
+        if (mode !== 'local') return;
+        fallbackLayer = layer.addTo(map);
+        status('站内简版底图 · 仍可缩放、查看停车点和筛选列表。');
+      }).catch(function () {
+        fallbackPromise = null;
+        if (mode === 'local') status('简版底图暂不可用，停车点与列表仍可查看。');
+      });
+    }
+
+    tiles.on('loading', function () {
+      clearTimeout(timeout);
+      timeout = setTimeout(function () { showFallback('外部底图加载超时'); }, 4500);
+    });
+    tiles.on('load', function () {
+      if (mode !== 'online') return;
+      clearTimeout(timeout);
+      status('OpenStreetMap 详细底图 · 仅标注已核对位置的记录。');
     });
     tiles.on('tileerror', function () {
-      if (!receivedTiles) status('底图暂时无法加载，停车场列表仍可使用。');
+      showFallback('外部底图图片加载失败');
     }).addTo(map);
     var markers = new Map();
     var layer = L.layerGroup().addTo(map);
@@ -57,6 +109,16 @@
       },
       showDistrict: function () { map.setView(xuhui, districtZoom(), { animate: false }); },
       showCity: function () { map.setView(shanghai, 9, { animate: false }); },
+      toggleBasemap: function () {
+        if (mode === 'online') {
+          showFallback('手动切换');
+        } else {
+          mode = 'online';
+          if (fallbackLayer) fallbackLayer.remove();
+          status('正在加载外部详细底图。');
+          tiles.addTo(map);
+        }
+      },
       referencePoint: function () { return map.getCenter(); }
     };
   }

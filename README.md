@@ -37,8 +37,8 @@ python -m http.server 8765 --bind 127.0.0.1
 
 ### 数据出处与边界
 
-- 场库地址、收费、错峰共享泊位和时段来自 2026-12-09 的上海本地宝清单。该清单的签约指引指向「上海停车」。徐汇区政府的早期报道可以验证官方签约入口，报道的历史总数与此快照不同。尚未查到这 38 条记录的逐项原始官方表或明确开放许可。本项目仅整理事实字段，保留出处链接。原文、图片和页面版式未收录。正式发布前建议取得数据方允许公开再利用的确认或取得开放授权数据集。 [清单](https://sh.bendibao.com/traffic/2026129/310813.shtm) · [徐汇区政府公告](https://www.shanghai.gov.cn/nw17239/20250825/eb3602385d8b4019b037941c1ae7b07a.html)
-- 坐标依据 OpenStreetMap 上海区域公共数据离线匹配，使用门牌、楼宇或场馆参考点。参考点不代表车库入口。没有可靠匹配的记录保留在列表，坐标及距离显示未知。坐标记录与停车场价格数据独立维护。底图通过 Leaflet 加载 OpenStreetMap 按需瓦片。 [坐标数据许可](https://www.openstreetmap.org/copyright) · [上海区域数据](https://download.openstreetmap.fr/extracts/asia/china/) · [瓦片使用政策](https://operations.osmfoundation.org/policies/tiles/)
+- 场库地址、收费、错峰共享泊位和时段来自 2026-12-09 的上海本地宝清单。38 条原始记录中发布了 14 条可匹配门牌、楼宇或场馆参考点的记录。该清单的签约指引指向「上海停车」。徐汇区政府的早期报道可以验证官方签约入口，报道的历史总数与此快照不同。尚未查到该清单的逐项官方原表或明确开放许可。本项目整理事实字段并保留出处。 [清单](https://sh.bendibao.com/traffic/2026129/310813.shtm) · [徐汇区政府公告](https://www.shanghai.gov.cn/nw17239/20250825/eb3602385d8b4019b037941c1ae7b07a.html)
+- 点位坐标按 OpenStreetMap 上海区域公共数据离线匹配，采用 WGS84。默认详细底图由 OpenStreetMap 在线提供。地图图片加载失败或超时后，会从本站加载简版上海底图，也可以手动切换。简版底图从同源公开 PBF 提取主要道路、河流及地名，可以用 `tools/build-shanghai-basemap.py` 重新生成。 [坐标及简版底图许可](https://www.openstreetmap.org/copyright) · [上海区域数据](https://download.openstreetmap.fr/extracts/asia/china/) · [瓦片使用政策](https://operations.osmfoundation.org/policies/tiles/)
 - 时段按北京时间处理，跨午夜时段可匹配到次日凌晨。普通周末的适用规则未从清单确认，筛选保留未知。模拟预约一次选同一个日历日，可选择 24:00 作为结束时间。调休规则覆盖 2026 和 2027 年。 [2026 年放假通知](https://www.gov.cn/gongbao/2025/issue_12406/material/gwygb202532.pdf#page=18) · [2027 年放假通知](https://chinajob.mohrss.gov.cn/h5/c/2026-11-09/635850.shtml)
 - 每个场库有一个独立的课堂模拟名额，公开共享泊位数仅为资料当时的配额。模拟预约沿用原有浏览器存储、时段冲突检查和三方消息，不发送订单给真实场库。临停价仅用于模拟计价，页面不提供实时库存、真实支付或月租签约。
 

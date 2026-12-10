@@ -162,4 +162,9 @@ button:focus-visible,[role="button"]:focus-visible{outline:2px solid #165dcc;out
 .sample-parking{margin-top:10px}
 .sample-parking>summary{cursor:pointer;font-weight:750;color:var(--navy);padding:10px 0}
 .sample-parking .search-wrap{margin:0 0 9px}
+.time-input-row{align-items:flex-start;margin-top:8px}
+.time-input-row .time-field{flex:1 1 0;min-width:0}
+.time-field input[type=time]{width:100%;min-width:0;margin-top:5px}
+.time-field .midnight-toggle{display:flex;align-items:center;gap:4px;margin-top:6px;font-size:12px;font-weight:500}
+.time-field .midnight-toggle input{display:inline;width:auto;margin:0}
 .public-parking-badge{display:grid;place-items:center;width:100%;height:100%;background:#eaf2ff;color:#1857ba;font-weight:800}
