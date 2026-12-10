@@ -14,6 +14,7 @@
   var selection = document.getElementById('map-selection');
   var mapContainer = document.getElementById('map');
   var referenceButton = document.getElementById('update-reference');
+  var retryBasemapButton = document.getElementById('retry-basemap');
   var filterNote = document.getElementById('filter-note');
   var destinationForm = document.getElementById('destination-form');
   var destinationInput = destinationForm.elements.place;
@@ -316,6 +317,9 @@
     referenceLabel = '所选地图中心';
     render();
   });
+  retryBasemapButton.addEventListener('click', function () {
+    if (map) map.retryBasemap();
+  });
   destinationForm.addEventListener('submit', function (event) { event.preventDefault(); findDestination(); });
   var destinationExample = document.getElementById('destination-example');
   destinationExample.addEventListener('click', function () {
@@ -337,13 +341,9 @@
   window.addEventListener('storage', function (event) { if (event.key === data.STORAGE_KEY) render(); });
   referenceButton.disabled = true;
   render();
-  providers.open(mapContainer, function (id) { select(id, true); }, function (text, failed) {
+  providers.open(mapContainer, function (id) { select(id, true); }, function (text, canRetry) {
     mapStatus.textContent = text;
-    if (failed) {
-      map = null;
-      referenceButton.disabled = true;
-      mapDensity.textContent = '';
-    }
+    retryBasemapButton.hidden = !canRetry;
   }).then(function (provider) {
     map = provider;
     if (!destination && requestedArea === 'city') map.showCity();
@@ -353,6 +353,6 @@
     focusDestination();
   }).catch(function () {
     mapContainer.hidden = true;
-    mapStatus.textContent = '谷歌地图暂不可用，仍可查看场库清单和模拟预约。';
+    mapStatus.textContent = '地图组件暂不可用，仍可查看场库清单和模拟预约。';
   });
 })();

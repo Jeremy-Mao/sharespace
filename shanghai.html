@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f0f5fd">
   <title>上海停车地图 · ShareSpace</title>
-  <link rel="stylesheet" href="shanghai.css?v=google7">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="shanghai.css?v=osm8">
 </head>
 <body>
   <header class="site-header">
@@ -68,10 +69,11 @@
           <button id="show-xuhui" class="button secondary" type="button">徐汇区</button>
           <button id="show-shanghai" class="button secondary" type="button">全上海</button>
           <button id="update-reference" class="button secondary" type="button">以地图中心算距离</button>
+          <button id="retry-basemap" class="button secondary" type="button" hidden>重试底图</button>
         </div>
-        <div id="map" aria-label="可拖动及缩放的谷歌停车地图"></div>
+        <div id="map" aria-label="可拖动及缩放的上海街道地图"></div>
         <p id="map-density" class="map-density" aria-live="polite"></p>
-        <p class="map-status" id="map-status" role="status">正在加载谷歌地图。</p>
+        <p class="map-status" id="map-status" role="status">正在加载上海街道底图。</p>
         <p class="map-selection" id="map-selection" aria-live="polite" hidden></p>
       </section>
 
@@ -89,6 +91,7 @@
       <a href="https://www.openstreetmap.org/copyright">坐标 © OpenStreetMap contributors</a>
     </footer>
   </main>
+  <script src="vendor/leaflet/leaflet.js"></script>
   <script src="data.js"></script>
   <script src="catalog/xuhui.js?v=maps3"></script>
   <script src="catalog/xuhui-coordinates.js"></script>
@@ -98,7 +101,7 @@
   <script src="destination-search.js"></script>
   <script src="time-fields.js"></script>
   <script src="booking.js"></script>
-  <script src="map-providers.js?v=google7"></script>
-  <script src="shanghai.js?v=google7"></script>
+  <script src="map-providers.js?v=osm8"></script>
+  <script src="shanghai.js?v=osm8"></script>
 </body>
 </html>
