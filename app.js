@@ -96,6 +96,7 @@
 
   /* ============ 插画生成（车位照片 / 地图） ============ */
   function photoHTML(s) {
+    if (s.publicParking) return '<span class="public-parking-badge" aria-hidden="true">P</span>';
     return s && s.photoData ? '<img src="' + s.photoData + '" alt="车位照片" style="width:100%;height:100%;object-fit:cover">' : photoSVG(s ? s.photo : 0);
   }
   function photoSVG(v) {
@@ -182,7 +183,7 @@
   }
   function getSpot(id) {
     for (var i = 0; i < state.spots.length; i++) if (state.spots[i].id === id) return state.spots[i];
-    return null;
+    return window.SSParking.bookingSpot(id);
   }
   function getOrder(id) {
     for (var i = 0; i < state.orders.length; i++) if (state.orders[i].id === id) return state.orders[i];
@@ -339,6 +340,8 @@
   function renderHome() {
     var search =
       '<div class="page tight">' +
+      '<a class="home-cta city-map-entry" href="shanghai.html"><span class="ico">' + icon('map', 18) + '</span>' +
+      '<span class="grow"><b>上海停车地图</b><span>徐汇区错峰共享停车场及公开收费</span></span></a>' +
       '<div class="search-wrap">' + icon('search') +
       '<input class="search-input" id="searchInput" data-field="searchText" value="' + esc(state.searchText) + '" placeholder="搜索小区、街道或目的地">' +
       '</div><div class="between" style="margin-bottom:12px">' +
@@ -521,8 +524,9 @@
   }
 
   /* ----- 预约支付 ----- */
-  function timeOptions() {
-    return Array.from({ length: 49 }, function (_, index) { return B.timeAt(index * 30); });
+  function timeOptions(step) {
+    step = step || 30;
+    return Array.from({ length: 1440 / step + 1 }, function (_, index) { return B.timeAt(index * step); });
   }
 
   function timeSelect(selected) {
@@ -549,7 +553,7 @@
   function bookingFeedback(spot, slot) {
     var error = B.check(spot, slot, state.orders, Date.now());
     return error ? '<span class="slot-unavailable">' + esc(error) + '</span>' :
-      '<span class="slot-available">该时段当前可以预约</span>';
+      '<span class="slot-available">' + (spot.publicParking ? '该时段可提交模拟预约 · 真实车位余量未知' : '该时段当前可以预约') + '</span>';
   }
 
   function renderBooking() {
@@ -564,17 +568,21 @@
       dates += '<button class="date-cell ' + (b.date === ds ? 'on' : '') + '" data-act="date" data-date="' + ds + '">' +
         '<div class="w">' + (i === 0 ? '今天' : D.weekOf(ds).replace('周', '周')) + '</div><div class="d">' + d.getDate() + '</div></button>';
     }
-    var opts = timeOptions().map(function (t) {
+    var step = s.publicParking ? 15 : 30;
+    var opts = timeOptions(step).map(function (t) {
       return '<option value="' + t + '"' + (t === b.start ? ' selected' : '') + '>' + t + '</option>';
     }).join('');
-    var optsEnd = timeOptions().map(function (t) {
+    var optsEnd = timeOptions(step).map(function (t) {
       return '<option value="' + t + '"' + (t === b.end ? ' selected' : '') + '>' + t + '</option>';
     }).join('');
     return '<div class="page">' +
       '<div class="card"><div class="row gap10" style="gap:10px">' +
       '<div style="width:62px;height:62px;border-radius:10px;overflow:hidden;flex:0 0 auto">' + photoHTML(s) + '</div>' +
       '<div class="grow"><b style="font-size:14px">' + esc(s.name) + '</b><div class="sub">' + esc(s.spotNo) + ' · ' + esc(s.area) + '</div>' +
-      '<div class="sub" style="margin-top:3px;color:var(--blue);font-weight:700">¥' + money(s.price) + '/h · ' + s.rating + ' 分</div></div></div></div>' +
+      '<div class="sub" style="margin-top:3px;color:var(--blue);font-weight:700">' +
+      (s.publicParking ? '公开临停价 ¥' + money(s.price) + '/h · 模拟预约' : '¥' + money(s.price) + '/h · ' + s.rating + ' 分') + '</div></div></div></div>' +
+      (s.publicParking ? '<div class="notice">' + icon('info') +
+        '<span>场库资料来自公开清单。预约、费用和余量均为课堂演示，真实余量未知。<br><a href="shanghai.html">返回上海停车地图</a></span></div>' : '') +
 
       '<div class="card"><div class="card-title">选择停车日期</div>' +
       '<div class="row gap8" style="overflow-x:auto;padding-top:12px">' + dates + '</div></div>' +
@@ -585,7 +593,9 @@
       '<div style="padding-top:26px;color:var(--muted)">→</div>' +
       '<div class="grow"><label class="sub">结束时间</label>' +
       '<select class="select" data-field="be" style="margin-top:5px">' + optsEnd + '</select></div></div>' +
-      '<div class="notice">' + icon('clock') + '<span>共享时段 ' + s.schedule.start + '–' + s.schedule.end + '</span></div><div class="slot-feedback" id="booking-feedback" aria-live="polite">' + bookingFeedback(s, b) + '</div></div>' +
+      '<div class="notice">' + icon('clock') + '<span>' + (s.publicParking ?
+        '按公开共享时段筛选，普通周末适用规则未确认。' : '共享时段 ' + s.schedule.start + '–' + s.schedule.end) +
+      '</span></div><div class="slot-feedback" id="booking-feedback" aria-live="polite">' + bookingFeedback(s, b) + '</div></div>' +
 
       '<div class="card"><div class="card-title">价格明细</div>' +
       '<div id="bk-detail">' + bookingDetailHTML(c, s) + '</div></div>' +
@@ -632,7 +642,8 @@
     return '<div class="page" style="text-align:center;padding-top:34px">' +
       '<div style="width:70px;height:70px;border-radius:50%;background:var(--green-bg);color:var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto 14px">' + icon('check', 36) + '</div>' +
       '<h2 style="font-size:20px;color:var(--navy)">预约成功！</h2>' +
-      '<p class="sub" style="margin-top:6px">预约已保存，请按所选时段停车</p>' +
+      '<p class="sub" style="margin-top:6px">' + (order.publicParking ? '模拟订单已保存。真实停车请通过场库或「上海停车」办理。' : '预约已保存，请按所选时段停车') + '</p>' +
+      (order.publicParking ? '<a class="sub" href="shanghai.html">返回上海停车地图</a>' : '') +
       '<div class="card" style="text-align:left;margin-top:22px">' +
       '<div class="between"><span class="sub">订单编号</span><b style="font-size:12px">' + esc(order.id) + '</b></div>' +
       '<div class="divider"></div>' +
@@ -643,7 +654,7 @@
       '<div class="divider"></div>' +
       '<div style="font-size:12px;font-weight:700;color:var(--navy)">入场指引</div>' +
       '<p class="sub" style="margin-top:5px;line-height:1.7">' + esc(s.address) + '<br>' + esc(s.entry) + '</p>' +
-      '<div class="notice">' + icon('info') + '<span>可在预约开始前 15 分钟办理模拟入场。</span></div>' +
+      '<div class="notice">' + icon('info') + '<span>' + (order.publicParking ? '本订单不会向真实停车场发送通知、扣款或锁定车位。' : '可在预约开始前 15 分钟办理模拟入场。') + '</span></div>' +
       '</div>' +
       '<div class="row gap12" style="margin-top:16px"><button class="btn btn-line grow" data-act="go" data-page="home">返回首页</button>' +
       '<button class="btn btn-primary grow" data-act="go" data-page="orders">查看订单</button></div>' +
@@ -1376,7 +1387,8 @@
     if (act === 'nav') {
       var o2 = getOrder(id), sp = o2 ? getSpot(o2.spotId) : null;
       ui.modal = { title: '导航到车位', body: '<b>' + esc(sp ? sp.name : '') + '</b><br>' + esc(sp ? sp.address : '') +
-        '<br><br>原型演示：实际产品中此处会调起地图导航。当前显示模拟地址。', ok: '知道啦', cancel: false };
+        '<br><br>' + (sp && sp.publicParking ? '地址取自公开资料，请以场库的实际地址及入口为准。' :
+          '导航演示，当前显示样例地址。'), ok: '知道啦', cancel: false };
       renderModal(); return;
     }
     if (act === 'vehicles') {
@@ -1564,7 +1576,8 @@
     var order = Object.assign({
       id: newId('SS-'), spotId: spot.id, spotName: spot.name, date: slot.date,
       start: slot.start, end: slot.end, hours: quote.hours, amount: quote.amount,
-      status: '已预约', createdAt: new Date().toISOString()
+      status: '已预约', createdAt: new Date().toISOString(),
+      ...(spot.publicParking ? { publicParking: true } : {})
     }, details);
     state.orders.push(order);
     var summary = spot.name + ' · ' + slot.date + ' ' + slot.start + '–' + slot.end;
@@ -1622,5 +1635,17 @@
   });
 
   ui.page = state.role === 'manager' ? 'overview' : state.role === 'owner' ? 'dashboard' : 'home';
+  var params = new URLSearchParams(window.location.search);
+  var publicSpot = window.SSParking.bookingSpot(params.get('parking'));
+  if (publicSpot) {
+    var requestedSlot = { date: params.get('date') || '', start: params.get('start'), end: params.get('end') };
+    var usableDate = Array.from({ length: 7 }, function (_, offset) { return D.dateStr(offset); }).includes(requestedSlot.date);
+    var options = timeOptions(15);
+    var hasRequestedSlot = usableDate && options.includes(requestedSlot.start) && options.includes(requestedSlot.end);
+    state.role = 'driver';
+    try { sessionStorage.setItem('ss-demo-role', 'driver'); } catch (error) {}
+    initBooking(publicSpot.id, hasRequestedSlot ? requestedSlot : null);
+    ui.page = 'booking';
+  }
   render(true);
 })();
