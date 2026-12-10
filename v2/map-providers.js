@@ -4,6 +4,7 @@
   var shanghai = { lat: 31.224, lng: 121.53 };
 
   function priceLabel(record) {
+    if (Number.isFinite(record.firstHourCny)) return '首小时 ¥' + record.firstHourCny;
     return Number.isFinite(record.hourlyCny) ? '¥' + record.hourlyCny + '/h' : '价格未知';
   }
 
@@ -27,6 +28,7 @@
     }).addTo(map);
     var markers = new Map();
     var layer = L.layerGroup().addTo(map);
+    var destinationMarker;
     return {
       setRecords: function (records) {
         layer.clearLayers();
@@ -47,6 +49,12 @@
         });
       },
       focus: function (coordinate) { map.setView(coordinate, Math.max(map.getZoom(), 15), { animate: false }); },
+      showDestination: function (place) {
+        if (destinationMarker) destinationMarker.remove();
+        destinationMarker = L.circleMarker(place.coordinate, { radius: 8, weight: 3, color: '#fff',
+          fillColor: '#ad3e1a', fillOpacity: 1, interactive: false }).addTo(map);
+        map.setView(place.coordinate, 14, { animate: false });
+      },
       showDistrict: function () { map.setView(xuhui, districtZoom(), { animate: false }); },
       showCity: function () { map.setView(shanghai, 9, { animate: false }); },
       referencePoint: function () { return map.getCenter(); }
@@ -102,6 +110,7 @@
     var positionsById = new Map(located.map(function (record, index) { return [record.id, positions[index + 2]]; }));
     var map = new AMap.Map(container, { zoom: 13, center: positions[0], viewMode: '2D', scrollWheel: false });
     var markers = new Map();
+    var destinationMarker, destinationRevision = 0;
     status('高德地图 · 图钉坐标已转换为高德坐标系。');
     return {
       setRecords: function (entries) {
@@ -130,6 +139,15 @@
       focus: function (_, id) {
         var position = positionsById.get(id);
         if (position) map.setZoomAndCenter(Math.max(map.getZoom(), 15), position);
+      },
+      showDestination: async function (place) {
+        var revision = ++destinationRevision;
+        var converted = await toGcj02(AMap, [place.coordinate]);
+        if (revision !== destinationRevision) return;
+        if (destinationMarker) map.remove(destinationMarker);
+        destinationMarker = new AMap.Marker({ position: converted[0], title: place.name, zIndex: 250 });
+        map.add(destinationMarker);
+        map.setZoomAndCenter(14, converted[0]);
       },
       showDistrict: function () { map.setZoomAndCenter(13, positions[0]); },
       showCity: function () { map.setZoomAndCenter(9, positions[1]); }

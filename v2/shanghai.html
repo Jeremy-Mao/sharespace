@@ -16,20 +16,40 @@
   <main>
     <section class="intro">
       <div>
-        <p class="place">上海 <span aria-hidden="true">/</span> 徐汇区</p>
+        <p class="place">上海 <span aria-hidden="true">/</span> 城市停车</p>
         <h1>上海停车地图</h1>
-        <p>查看徐汇区错峰共享停车场、公开收费和共享时段。</p>
+        <p>输入目的地，比较附近停车场的公开收费和共享时段。</p>
       </div>
       <div class="map-note"><b>真实场库 · 模拟预约</b><span>每个场库设置 1 个演示名额，真实余位未知。</span></div>
+    </section>
+
+    <section class="destination" aria-labelledby="destination-heading">
+      <div class="destination-heading">
+        <h2 id="destination-heading">按目的地找车位</h2>
+        <a class="open-full-map" href="shanghai.html" target="_top">打开完整地图</a>
+      </div>
+      <form id="destination-form" role="search" aria-label="搜索目的地">
+        <label class="destination-input">目的地<input name="place" type="search" required maxlength="100" placeholder="例如：源深体育中心" autocomplete="off"></label>
+        <label class="destination-radius">范围<select name="radius">
+          <option value="1000">1 公里</option><option value="3000" selected>3 公里</option>
+          <option value="5000">5 公里</option><option value="10000">10 公里</option>
+        </select></label>
+        <button class="button" type="submit">找附近车位</button>
+      </form>
+      <div class="destination-feedback">
+        <button id="destination-example" class="button secondary" type="button">试搜源深体育中心</button>
+        <p id="destination-status" role="status">可输入上海的公共场馆、商场或街道。</p>
+      </div>
+      <ul id="destination-matches" hidden aria-label="选择目的地"></ul>
     </section>
 
     <form id="filters" class="filters" role="search" aria-label="筛选停车场">
       <label class="search">搜索停车场<input name="query" type="search" placeholder="名称或地址"></label>
       <label>行政区<select name="district" id="district-filter"><option value="">全部收录地区</option></select></label>
-      <label>临停上限（元/小时）<input name="price" type="number" min="0" step="0.5" placeholder="不限"></label>
+      <label>首小时价格上限（元）<input name="price" type="number" min="0" step="0.5" placeholder="不限"></label>
       <label>直线距离<select name="radius"><option value="">不限</option><option value="1000">1 公里内</option>
-        <option value="3000">3 公里内</option><option value="5000">5 公里内</option></select></label>
-      <label>排序<select name="sort"><option value="distance">距离最近</option><option value="hourly">临停价格最低</option>
+        <option value="3000">3 公里内</option><option value="5000">5 公里内</option><option value="10000">10 公里内</option></select></label>
+      <label>排序<select name="sort"><option value="distance">距离最近</option><option value="hourly">首小时价格最低</option>
         <option value="monthly">月租最低</option><option value="time">最早可模拟预约</option></select></label>
       <div class="time-filters">
         <label>停车日期<input type="date" name="date"></label>
@@ -54,13 +74,13 @@
 
       <section class="results" id="results" aria-labelledby="results-heading">
         <div class="results-head">
-          <h2 id="results-heading">错峰停车场</h2>
+          <h2 id="results-heading">停车场</h2>
           <p id="result-count" role="status"></p>
         </div>
         <div id="lot-list"></div>
       </section>
     </div>
-    <footer>场库数据为 2026-12-09 公开资料快照，实际收费、签约及余量以「上海停车」和场库公告为准。
+    <footer>停车费为公开来源参考，不同场库的资料日期可在详情中查看。实时收费和余量以场库公告为准。
       <a href="https://sh.bendibao.com/traffic/2026129/310813.shtm">查看清单来源</a>
       <a href="https://www.shanghai.gov.cn/nw17239/20250825/eb3602385d8b4019b037941c1ae7b07a.html">查看徐汇区政府公告</a>
       <a href="https://www.openstreetmap.org/copyright">坐标 © OpenStreetMap contributors</a>
@@ -70,7 +90,10 @@
   <script src="data.js"></script>
   <script src="catalog/xuhui.js"></script>
   <script src="catalog/xuhui-coordinates.js"></script>
+  <script src="catalog/shanghai-malls.js"></script>
+  <script src="catalog/shanghai-mall-coordinates.js"></script>
   <script src="parking-catalog.js"></script>
+  <script src="destination-search.js"></script>
   <script src="booking.js"></script>
   <script src="map-providers.js"></script>
   <script src="shanghai.js"></script>

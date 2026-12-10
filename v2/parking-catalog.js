@@ -9,7 +9,7 @@
       return Object.assign({}, record, {
         city: dataset.city,
         district: dataset.district,
-        source: dataset.source,
+        source: record.source || dataset.source,
         coordinate: coordinates[record.id] || null
       });
     });
@@ -95,7 +95,7 @@
 
   function bookingSpot(id) {
     var record = find(id);
-    if (!record) return null;
+    if (!record || record.kind === 'publicParking') return null;
     return {
       id: id, name: record.name, area: record.district.name, type: '公开停车场',
       address: record.city + record.district.name + record.address, spotNo: '演示编号 ' + id,
@@ -106,5 +106,5 @@
 
   global.SSParking = { districts: districts, records: records, find: find, dateKind: dateKind,
     dailyWindows: dailyWindows, sharingStatus: sharingStatus, distanceMeters: distanceMeters,
-    bookingSpot: bookingSpot };
+    bookingSpot: bookingSpot, comparisonPrice: function (record) { return record.firstHourCny ?? record.hourlyCny; } };
 })(window);
