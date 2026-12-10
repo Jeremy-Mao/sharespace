@@ -75,9 +75,10 @@
         return tile;
       }
     });
-    var tiles = new VerifiedTileLayer('https://a.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png', {
+    var tiles = new VerifiedTileLayer('https://a.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
       minZoom: 8, maxZoom: 19, keepBuffer: 1,
       attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>' +
+        ' · <a href="https://github.com/hotosm/HDM-CartoCSS">HOT 样式</a>' +
         ' · <a href="https://www.openstreetmap.fr/usage/">瓦片 OpenStreetMap France</a>'
     });
     var loaded = false, failed = false;

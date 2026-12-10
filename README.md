@@ -35,7 +35,7 @@ python -m http.server 8765 --bind 127.0.0.1
 
 启动上面的本地服务后，打开 [上海停车地图](http://127.0.0.1:8765/shanghai.html)。底图默认定位徐汇区，可以切换到全上海。全城总览只显示商场，相邻图钉会聚合。放大到街区后可以看到小区和其他收录场库，首页的小地图从街区视图开始。错峰共享记录覆盖徐汇区，商场点位覆盖多个行政区。列表支持名称、行政区、临停价、参考点直线距离和指定时段筛选，并可按临停价、月租、距离及最早可模拟预约时间排序。
 
-Leaflet 加载 OpenStreetMap France 的上海街道瓦片。公开、非营利、适度流量的课堂演示无需 API Key。瓦片按当前地图视野加载，署名显示在地图角落。瓦片暂不可用时，仍可查看停车点、列表及预约功能，或在地图上重试。 [瓦片使用政策](https://www.openstreetmap.fr/usage/) · [OpenStreetMap 数据许可](https://www.openstreetmap.org/copyright)
+Leaflet 加载由 OpenStreetMap France 托管的 HOT 样式上海街道瓦片。公开、非营利、适度流量的课堂演示无需 API Key。瓦片按当前地图视野加载，署名显示在地图角落。瓦片暂不可用时，仍可查看停车点、列表及预约功能，或在地图上重试。 [瓦片使用政策](https://www.openstreetmap.fr/usage/) · [HOT 样式](https://github.com/hotosm/HDM-CartoCSS) · [OpenStreetMap 数据许可](https://www.openstreetmap.org/copyright)
 
 ### 数据出处与边界
 
