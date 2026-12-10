@@ -17,6 +17,18 @@ main{max-width:1400px;margin:auto;padding:26px 20px}
 .map-note{display:grid;gap:4px;border:1px solid #cbddf7;padding:12px 15px;border-radius:14px;background:var(--soft);font-size:14px}
 .map-note b{color:#174eab}
 .map-note span,.filter-note,.results-head p,footer{color:var(--muted)}
+.destination{margin:0 0 14px;padding:14px;background:white;border:1px solid var(--line);border-radius:15px}
+.destination-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:9px}
+.destination-heading h2{margin:0;font-size:18px;color:var(--navy)}
+.open-full-map{display:none;font-size:13px;white-space:nowrap}
+#destination-form{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:end;gap:8px}
+#destination-form label{display:grid;gap:4px;font-size:13px;font-weight:650;min-width:0}
+#destination-form input,#destination-form select{height:39px;min-width:0;width:100%;border:1px solid var(--line);border-radius:9px;background:white;padding:0 8px;color:var(--ink)}
+#destination-form .button{min-height:39px}
+.destination-feedback{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:8px}
+.destination-feedback p{color:var(--muted);font-size:13px;margin:0}
+#destination-matches{list-style:none;padding:0;display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 0}
+#destination-matches[hidden]{display:none}
 .button{border:1px solid transparent;border-radius:10px;padding:8px 12px;line-height:1.35;font-size:14px;cursor:pointer;color:white;background:var(--blue);text-decoration:none;text-align:center}
 .button.secondary{border-color:var(--line);background:#fff;color:var(--navy)}
 .button:hover{filter:brightness(.95)}
@@ -52,6 +64,16 @@ main{max-width:1400px;margin:auto;padding:26px 20px}
 .lot-actions .button{white-space:nowrap}
 .empty-results{text-align:center;padding:28px 12px;color:var(--muted)}
 footer{display:flex;gap:8px 13px;flex-wrap:wrap;font-size:13px;margin-top:16px}
+.embedded .site-header,.embedded .intro,.embedded .filters,.embedded footer{display:none}
+.embedded main{padding:0}
+.embedded .open-full-map{display:inline}
+.embedded .destination{padding:11px;margin-bottom:9px}
+.embedded .workspace{display:block}
+.embedded .map-panel{position:static;margin-bottom:9px}
+.embedded .map-toolbar{padding:7px;gap:5px}
+.embedded #update-reference{display:none}
+.embedded #map{height:290px}
+.embedded #lot-list{max-height:360px}
 @media(max-width:900px){.filters{grid-template-columns:repeat(3,minmax(0,1fr))}.search{grid-column:span 2}}
 @media(max-width:650px){
   main{padding:16px 12px}
@@ -64,3 +86,4 @@ footer{display:flex;gap:8px 13px;flex-wrap:wrap;font-size:13px;margin-top:16px}
   #map{height:340px}
   #lot-list{max-height:433px}
 }
+@media(max-width:359px){#destination-form .button{grid-column:1/-1}}

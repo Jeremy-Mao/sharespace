@@ -13,6 +13,14 @@
   var selection = document.getElementById('map-selection');
   var referenceButton = document.getElementById('update-reference');
   var filterNote = document.getElementById('filter-note');
+  var destinationForm = document.getElementById('destination-form');
+  var destinationInput = destinationForm.elements.place;
+  var destinationRadius = destinationForm.elements.radius;
+  var destinationStatus = document.getElementById('destination-status');
+  var destinationMatches = document.getElementById('destination-matches');
+  var destination = null;
+  var embedded = new URLSearchParams(window.location.search).get('embed') === '1';
+  document.body.classList.toggle('embedded', embedded);
   var reference = providers.xuhui;
   var referenceLabel = '徐汇地图初始中心';
   var selectedId = null;
@@ -46,7 +54,7 @@
   }
 
   function sortKey(item, sort) {
-    if (sort === 'hourly') return item.record.hourlyCny ?? Infinity;
+    if (sort === 'hourly') return catalog.comparisonPrice(item.record) ?? Infinity;
     if (sort === 'monthly') return item.record.monthlyCny ?? Infinity;
     if (sort === 'time') return item.next ? item.next.date + 'T' + item.next.start : '~';
     return item.distance ?? Infinity;
@@ -62,11 +70,11 @@
     return catalog.records.filter(function (record) {
       return (!query || (record.name + record.district.name + record.address).toLowerCase().includes(query)) &&
         (!district || district === record.district.code) &&
-        (price === Infinity || Number.isFinite(record.hourlyCny) && record.hourlyCny <= price);
+        (price === Infinity || Number.isFinite(catalog.comparisonPrice(record)) && catalog.comparisonPrice(record) <= price);
     }).map(function (record) {
       var distance = catalog.distanceMeters(reference, record.coordinate);
       return { record: record, distance: distance,
-        availability: filterByTime ? catalog.sharingStatus(record, slot) : null,
+        availability: filterByTime && record.kind !== 'publicParking' ? catalog.sharingStatus(record, slot) : null,
         next: sort === 'time' ? booking.firstSlot(catalog.bookingSpot(record.id), orders, now) : null };
     }).filter(function (item) {
       return (!radius || item.distance !== null && item.distance <= radius) &&
@@ -79,6 +87,7 @@
 
   function recordCard(item, slot, orders, now) {
     var r = item.record;
+    if (r.kind === 'publicParking') return publicParkingCard(item);
     var query = new URLSearchParams({ parking: r.id });
     var hasSlot = Boolean(slot.date && slot.start && slot.end);
     if (hasSlot) {
@@ -105,8 +114,29 @@
       (r.coordinate && r.coordinate.additionalSource ? ' · <a href="' + escape(r.coordinate.additionalSource) + '">对应地址依据</a>' : '') +
       '</p><p>实时余位未知；共享泊位数为清单公布数量。</p></details>' +
       '<div class="lot-actions"><span>' + escape(hint) + '</span>' +
-      (canReserve ? '<a class="button" href="index.html?' + escape(query.toString()) + '">模拟预约</a>' :
+      (canReserve ? '<a class="button" target="_top" href="index.html?' + escape(query.toString()) + '">模拟预约</a>' :
         '<span class="button" aria-disabled="true">模拟预约</span>') + '</div></article>';
+  }
+
+  function rateLabel(record) {
+    return Number.isFinite(record.firstHourCny) ? '首小时 ¥' + record.firstHourCny :
+      Number.isFinite(record.hourlyCny) ? formattedPrice(record.hourlyCny, '小时') : '收费未知';
+  }
+
+  function publicParkingCard(item) {
+    var r = item.record;
+    var distance = r.coordinate ? formattedDistance(item.distance) + ' · ' + r.coordinate.precision : '坐标未知';
+    var source = r.source;
+    return '<article class="lot" data-lot="' + escape(r.id) + '">' +
+      '<div class="lot-title"><button type="button" data-select="' + escape(r.id) + '" aria-pressed="false">' + escape(r.name) +
+      '</button><strong>' + rateLabel(r) + '</strong></div>' +
+      '<p>' + escape(r.district.name + ' · ' + r.address) + '</p>' +
+      '<p>' + escape(distance) + ' · 公开停车参考</p>' +
+      '<details><summary>收费规则与出处</summary><p>' + escape(r.rateNote || '暂无可靠的临停收费资料。') + '</p>' +
+      '<p><a href="' + escape(source.url) + '" target="_blank" rel="noopener noreferrer">' + escape(source.name) + '</a> · ' +
+      escape(source.published || '来源未注明日期') +
+      (r.coordinate ? ' · <a href="' + escape(r.coordinate.url) + '" target="_blank" rel="noopener noreferrer">核对地图位置</a>' : '') +
+      '</p></details><p>未核实实时余位，不提供预约。</p></article>';
   }
 
   function highlight() {
@@ -119,7 +149,7 @@
     var record = catalog.find(selectedId);
     selection.hidden = !record;
     selection.textContent = record ? record.name + ' · ' +
-      (record.coordinate ? formattedPrice(record.hourlyCny, '小时') + ' · ' + record.coordinate.precision : '坐标未知') : '';
+      (record.coordinate ? rateLabel(record) + ' · ' + record.coordinate.precision : '坐标未知') : '';
   }
 
   function select(id, viaMarker) {
@@ -132,7 +162,7 @@
       if (card) card.scrollIntoView({ block: 'nearest' });
     } else if (map && record.coordinate) {
       map.focus(record.coordinate, record.id);
-      if (window.matchMedia('(max-width: 650px)').matches) {
+      if (!embedded && window.matchMedia('(max-width: 650px)').matches) {
         document.getElementById('map').scrollIntoView({ block: 'nearest' });
       }
     }
@@ -145,23 +175,87 @@
     var complete = slot.date && slot.start && slot.end;
     var status = invalidTime ? '结束时间须晚于开始时间。' :
       dateUnknown ? '该日适用规则未确认。' :
-      complete ? '显示符合公开共享时段的记录，不代表有真实空位。' : '时段筛选依据公开清单。';
+      complete ? '仅显示符合公开共享时段的记录。' : '时段筛选仅适用于已收录共享规则的场库。';
     filterNote.textContent = '直线距离参考点为' + referenceLabel + '。' + status;
     results = filterResults(slot, orders, now);
     if (!results.some(function (item) { return item.record.id === selectedId; })) selectedId = null;
     var located = results.filter(function (item) { return item.record.coordinate; }).length;
-    count.textContent = results.length + ' 条记录 · ' + located + ' 条有坐标 · ' +
-      (results.length - located) + ' 条坐标未知';
+    document.getElementById('results-heading').textContent = destination ? destination.name + '附近的停车场' : '停车场';
+    count.textContent = results.length + ' 条记录 · ' + located + ' 条有坐标' +
+      (results.length === located ? '' : ' · ' + (results.length - located) + ' 条坐标未知');
     list.innerHTML = results.length ? results.map(function (item) { return recordCard(item, slot, orders, now); }).join('') :
-      '<p class="empty-results">没有符合条件的场库。可以放宽距离、价格或时段。</p>';
+      '<p class="empty-results">' + (destination ? '这个范围内暂无符合条件的收录场库。可以扩大范围。' :
+        '没有符合条件的场库。可以放宽距离、价格或时段。') + '</p>';
     if (map) map.setRecords(results.map(function (item) { return item.record; }));
     highlight();
   }
 
-  catalog.districts.forEach(function (dataset) {
-    fields.district.add(new Option(dataset.district.name, dataset.district.code));
+  function focusDestination() {
+    if (!map || !destination) return;
+    Promise.resolve(map.showDestination(destination)).catch(function () {
+      mapStatus.textContent = '地图暂时无法移动到目的地，附近列表仍可查看。';
+    });
+  }
+
+  function chooseDestination(place) {
+    destination = place;
+    destinationInput.value = place.name;
+    destinationMatches.replaceChildren();
+    destinationMatches.hidden = true;
+    destinationStatus.textContent = [place.address, place.source].filter(Boolean).join(' · ');
+    reference = place.coordinate;
+    referenceLabel = place.name;
+    selectedId = null;
+    fields.district.value = '';
+    fields.query.value = '';
+    fields.radius.value = destinationRadius.value;
+    fields.sort.value = 'distance';
+    render();
+    focusDestination();
+  }
+
+  async function findDestination() {
+    var query = destinationInput.value.trim();
+    if (!query) return;
+    var submit = destinationForm.querySelector('button[type=submit]');
+    if (submit.disabled) return;
+    submit.disabled = true;
+    destinationMatches.replaceChildren();
+    destinationMatches.hidden = true;
+    destinationStatus.textContent = '正在查找目的地…';
+    try {
+      var matches = await window.SSDestinationSearch.search(query);
+      if (matches.length === 1) { chooseDestination(matches[0]); return; }
+      if (!matches.length) {
+        destinationStatus.textContent = '未找到目的地，可补充区名、道路或门牌号。';
+        return;
+      }
+      destinationMatches.hidden = false;
+      destinationStatus.textContent = '请选择一个目的地。';
+      matches.forEach(function (place) {
+        var row = document.createElement('li');
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'button secondary';
+        button.textContent = [place.name, place.address].filter(Boolean).join(' · ');
+        button.addEventListener('click', function () { chooseDestination(place); });
+        row.append(button);
+        destinationMatches.append(row);
+      });
+    } catch (error) {
+      destinationStatus.textContent = '在线地址搜索暂不可用。可试搜已收录地点，例如源深体育中心。';
+    } finally {
+      submit.disabled = false;
+    }
+  }
+
+  var districts = new Map(catalog.districts.map(function (dataset) {
+    return [dataset.district.code, dataset.district.name];
+  }));
+  districts.forEach(function (name, code) {
+    fields.district.add(new Option(name, code));
   });
-  if (catalog.districts.length) fields.district.value = '310104';
+  if (districts.has('310104')) fields.district.value = '310104';
   fields.date.min = data.dateStr(0);
   fields.date.max = data.dateStr(6);
   [fields.start, fields.end].forEach(function (field) {
@@ -185,10 +279,26 @@
   document.getElementById('show-shanghai').addEventListener('click', function () { if (map) map.showCity(); });
   referenceButton.addEventListener('click', function () {
     if (!map || !map.referencePoint) return;
+    destination = null;
     reference = map.referencePoint();
     referenceLabel = '所选地图中心';
     render();
   });
+  destinationForm.addEventListener('submit', function (event) { event.preventDefault(); findDestination(); });
+  document.getElementById('destination-example').addEventListener('click', function () {
+    destinationInput.value = '源深体育中心'; findDestination();
+  });
+  destinationRadius.addEventListener('change', function () {
+    if (!destination) return;
+    fields.radius.value = destinationRadius.value;
+    render();
+  });
+  if (embedded && window.parent !== window && window.ResizeObserver && window.location.origin !== 'null') {
+    var embedSize = new ResizeObserver(function () {
+      window.parent.postMessage({ type: 'sharespace-map-height', height: document.querySelector('main').offsetHeight }, window.location.origin);
+    });
+    embedSize.observe(document.querySelector('main'));
+  }
   window.addEventListener('storage', function (event) { if (event.key === data.STORAGE_KEY) render(); });
   referenceButton.disabled = true;
   render();
@@ -198,6 +308,7 @@
     map = provider;
     referenceButton.disabled = !map || !map.referencePoint;
     render();
+    focusDestination();
   }).catch(function () {
     mapStatus.textContent = '底图暂不可用，仍可查看场库清单和模拟预约。';
   });

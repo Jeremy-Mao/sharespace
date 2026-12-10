@@ -23,7 +23,7 @@
     filterPanel: false,
     detailPhoto: 0,
     roleMenu: false,
-    selectedMarker: null,
+    sampleOpen: false,
     businessFrom: 'driver'
   };
 
@@ -146,30 +146,6 @@
       '<path d="M0 196h400" stroke-width="4"/></g>';
     return '<svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">' +
       background + lines + cars + '<rect width="400" height="240" fill="#17345D" opacity=".06"/></svg>';
-  }
-
-  function mapSVG() {
-    return '<svg class="bg" viewBox="0 0 400 330" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">' +
-      '<rect width="400" height="330" fill="#E9F1FB"/>' +
-      '<rect x="8" y="12" width="104" height="80" rx="6" fill="#DCE8F7"/>' +
-      '<rect x="136" y="8" width="92" height="64" rx="6" fill="#E0EBF8"/>' +
-      '<rect x="262" y="10" width="126" height="72" rx="6" fill="#D9E6F6"/>' +
-      '<rect x="10" y="126" width="94" height="76" rx="6" fill="#E1ECF8"/>' +
-      '<rect x="252" y="110" width="136" height="88" rx="6" fill="#DDE9F7"/>' +
-      '<rect x="12" y="246" width="130" height="72" rx="6" fill="#DAE7F6"/>' +
-      '<rect x="176" y="232" width="92" height="86" rx="6" fill="#E2EDF9"/>' +
-      '<rect x="302" y="238" width="88" height="80" rx="6" fill="#DAE8F7"/>' +
-      '<rect x="120" y="96" width="112" height="106" rx="8" fill="#D8EDD9"/>' +
-      '<path d="M0 104h400" stroke="#fff" stroke-width="16"/><path d="M0 104h400" stroke="#CBD9EA" stroke-width="1"/>' +
-      '<path d="M0 222h400" stroke="#fff" stroke-width="14"/><path d="M0 222h400" stroke="#CBD9EA" stroke-width="1"/>' +
-      '<path d="M120 0v330" stroke="#fff" stroke-width="14"/><path d="M120 0v330" stroke="#CBD9EA" stroke-width="1"/>' +
-      '<path d="M246 0v330" stroke="#fff" stroke-width="14"/><path d="M246 0v330" stroke="#CBD9EA" stroke-width="1"/>' +
-      '<path d="M0 316h400" stroke="#fff" stroke-width="10"/>' +
-      '<text x="150" y="152" fill="#6C9A76" font-size="10" font-weight="700">中央绿地</text>' +
-      '<text x="18" y="86" fill="#93A9C4" font-size="9">花园东路</text>' +
-      '<text x="270" y="216" fill="#93A9C4" font-size="9">建国路</text>' +
-      '<text x="130" y="300" fill="#93A9C4" font-size="9">翠湖路</text>' +
-      '</svg>';
   }
 
   /* ============ 通用工具 ============ */
@@ -338,22 +314,19 @@
 
   /* ----- 首页 ----- */
   function renderHome() {
-    var search =
-      '<div class="page tight">' +
-      '<a class="home-cta city-map-entry" href="shanghai.html"><span class="ico">' + icon('map', 18) + '</span>' +
-      '<span class="grow"><b>上海停车地图</b><span>徐汇区错峰共享停车场及公开收费</span></span></a>' +
-      '<div class="search-wrap">' + icon('search') +
-      '<input class="search-input" id="searchInput" data-field="searchText" value="' + esc(state.searchText) + '" placeholder="搜索小区、街道或目的地">' +
-      '</div><div class="between" style="margin-bottom:12px">' +
-      '<div style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px">' + icon('pin', 14) +
-      '中关村南区 · 课堂演示</div>' +
-      '<button class="icon-btn" data-act="filter-more">' + icon('filter', 16) + '</button></div>' +
+    return '<div class="page tight">' +
+      '<iframe class="destination-map-frame" src="shanghai.html?embed=1" title="上海停车地图与目的地搜索"></iframe>' +
       '<button class="home-cta" data-act="go" data-page="submit"><span class="ico">' + icon('doc', 18) + '</span>' +
-      '<span class="grow"><b>客户提交订单</b><span>按车位和时段录入一笔演示预约</span></span></button>' +
+      '<span class="grow"><b>客户提交订单</b><span>使用课堂样例演示一笔预约</span></span></button>' +
       '<button class="home-cta assistant-cta" data-act="go" data-page="assistant"><span class="ico">' + icon('sparkle', 18) + '</span>' +
-      '<span class="grow"><b>停车助手</b><span>按时间、预算与距离推荐可预约车位</span></span></button>' +
-      '<div id="results">' + resultsHTML() + '</div></div>';
-    return search;
+      '<span class="grow"><b>停车助手</b><span>在课堂样例中按时间和预算推荐车位</span></span></button>' +
+      '<details id="sample-parking" class="sample-parking"' + (ui.sampleOpen ? ' open' : '') + '>' +
+      '<summary>课堂预约样例</summary>' +
+      '<div class="between gap8"><div class="search-wrap grow">' + icon('search') +
+      '<input class="search-input" data-field="searchText" aria-label="搜索样例车位" value="' + esc(state.searchText) +
+      '" placeholder="搜索样例车位"></div><button class="icon-btn" data-act="filter-more" aria-label="筛选样例">' +
+      icon('filter', 16) + '</button></div>' +
+      '<div id="results">' + resultsHTML() + '</div></details></div>';
   }
   function resultsHTML() {
     var arr = filteredSpots();
@@ -364,31 +337,9 @@
     var chipHTML = '<div class="filter-chips" style="margin-bottom:12px">' + chips.map(function (c) {
       return '<button class="chip ' + (state.filter.key === c.k ? 'active' : '') + '" data-act="filter" data-key="' + c.k + '">' + c.n + '</button>';
     }).join('') + '</div>';
-    var toggle = '<div class="between" style="margin-bottom:10px"><div style="font-weight:750;color:var(--navy)">附近车位 <span style="color:var(--muted);font-weight:500;font-size:12px">(' + arr.length + ')</span></div>' +
-      '<div class="view-toggle"><button class="' + (state.filter.view === 'map' ? 'active' : '') + '" data-act="view" data-v="map">' + icon('map', 13) + '地图</button>' +
-      '<button class="' + (state.filter.view === 'list' ? 'active' : '') + '" data-act="view" data-v="list">' + icon('list', 13) + '列表</button></div></div>';
-
-    var mapHTML = '';
-    if (state.filter.view === 'map') {
-      var markers = arr.map(function (s) {
-        return '<button class="map-marker ' + (ui.selectedMarker === s.id ? 'hot' : '') + '" style="left:' + s.mapX + '%;top:' + s.mapY + '%" data-act="marker" data-id="' + s.id + '">¥' + money(s.price) + '/h</button>';
-      }).join('');
-      var pop = '';
-      if (ui.selectedMarker) {
-        var s = getSpot(ui.selectedMarker);
-        if (s && arr.includes(s)) pop = '<div class="map-pop"><div class="photo">' + photoHTML(s) + '</div>' +
-          '<div class="grow"><b style="font-size:13px">' + esc(s.name) + '</b>' +
-          '<div class="map-meta">' + icon('pin', 12) + s.distance + 'm · ' + s.area + '</div>' +
-          '<div style="color:var(--blue);font-weight:800;font-size:14px">¥' + money(s.price) + '<span style="font-size:10px;color:var(--muted)">/h</span></div></div>' +
-          '<button class="btn btn-primary btn-sm" data-act="detail" data-id="' + s.id + '">查看</button></div>';
-      }
-      mapHTML = '<div class="map-wrap">' + mapSVG() +
-        '<div class="map-legend"><span style="width:8px;height:8px;border-radius:50%;background:var(--blue)"></span>共享车位 · 示意地图</div>' +
-        '<div class="me-marker" style="left:48%;top:56%"></div>' + markers + pop + '</div>';
-    }
     var listHTML = arr.map(function (s) { return spotCard(s); }).join('');
     if (!arr.length) listHTML = emptyHTML('没有找到相关车位', '换个关键词或筛选条件试试');
-    return chipHTML + toggle + mapHTML + listHTML;
+    return chipHTML + listHTML;
   }
 
   function renderAssistant() {
@@ -1350,8 +1301,6 @@
       return;
     }
     if (act === 'filter') { state.filter.key = el.getAttribute('data-key'); if (state.filter.key === 'time') toast('已筛选当前时段空闲车位'); persist(); refreshResults(); return; }
-    if (act === 'view') { state.filter.view = el.getAttribute('data-v'); persist(); refreshResults(); return; }
-    if (act === 'marker') { ui.selectedMarker = id; refreshResults(); return; }
     if (act === 'fav') {
       e.stopPropagation();
       var idx = state.favorites.indexOf(id);
@@ -1361,7 +1310,7 @@
       if (ui.page === 'favorites' || ui.page === 'home' || ui.page === 'detail') render(false);
       return;
     }
-    if (act === 'detail') { ui.selectedMarker = id; ui.selectedSpot = id; go('detail'); return; }
+    if (act === 'detail') { ui.selectedSpot = id; go('detail'); return; }
     if (act === 'book') { initBooking(id); go('booking'); return; }
     if (act === 'date') { ui.booking.date = el.getAttribute('data-date'); render(false); return; }
     if (act === 'pay') {
@@ -1408,7 +1357,7 @@
         state = D.seed();
         persist();
         switchRole('driver');
-        ui.tab = 'upcoming'; ui.draft = null; ui.submitDraft = null; ui.selectedMarker = null;
+        ui.tab = 'upcoming'; ui.draft = null; ui.submitDraft = null; ui.sampleOpen = false;
         ui.assistantCriteria = null; ui.successOrder = null;
         render(true);
         toast('演示数据已重置');
@@ -1626,6 +1575,19 @@
     go('spots');
     toast(previous ? '车位信息已保存' : '发布成功，等待物业审核');
   }
+
+  document.addEventListener('toggle', function (event) {
+    if (event.target.id === 'sample-parking') ui.sampleOpen = event.target.open;
+  }, true);
+
+  window.addEventListener('message', function (event) {
+    var frame = document.querySelector('.destination-map-frame');
+    if (!frame || event.origin !== window.location.origin || event.source !== frame.contentWindow) return;
+    var info = event.data;
+    if (info && info.type === 'sharespace-map-height' && Number.isFinite(info.height)) {
+      frame.style.height = Math.min(1800, Math.max(420, Math.ceil(info.height))) + 'px';
+    }
+  });
 
   window.addEventListener('storage', function (event) {
     if (event.key !== D.STORAGE_KEY) return;
