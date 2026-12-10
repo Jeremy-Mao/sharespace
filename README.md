@@ -37,6 +37,8 @@ python -m http.server 8765 --bind 127.0.0.1
 
 Leaflet 加载由 OpenStreetMap France 托管的 HOT 样式上海街道瓦片。公开、非营利、适度流量的课堂演示无需 API Key。瓦片按当前地图视野加载，署名显示在地图角落。瓦片暂不可用时，仍可查看停车点、列表及预约功能，或在地图上重试。 [瓦片使用政策](https://www.openstreetmap.fr/usage/) · [HOT 样式](https://github.com/hotosm/HDM-CartoCSS) · [OpenStreetMap 数据许可](https://www.openstreetmap.org/copyright)
 
+完整地图可选择停车场并输入同一天的起止时间估算费用。时长向上取整，首小时和后续价格分别计算。收费资料不足时不显示金额，实际优惠和封顶价以现场公示为准。
+
 ### 数据出处与边界
 
 - 场库地址、收费、错峰共享泊位和时段来自 2026-12-09 的上海本地宝清单。38 条原始记录中发布了 14 条可匹配门牌、楼宇或场馆参考点的记录。该清单的签约指引指向「上海停车」。徐汇区政府的早期报道可以验证官方签约入口，报道的历史总数与此快照不同。尚未查到该清单的逐项官方原表或明确开放许可。本项目整理事实字段并保留出处。 [清单](https://sh.bendibao.com/traffic/2026129/310813.shtm) · [徐汇区政府公告](https://www.shanghai.gov.cn/nw17239/20250825/eb3602385d8b4019b037941c1ae7b07a.html)

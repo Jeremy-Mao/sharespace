@@ -93,6 +93,17 @@
     return Math.round(12742000 * Math.asin(Math.sqrt(Math.min(1, value))));
   }
 
+  function estimateFee(record, start, end) {
+    var duration = minutes(end) - minutes(start);
+    if (!Number.isFinite(duration) || duration <= 0) return null;
+    var hours = Math.ceil(duration / 60);
+    var firstRate = record.firstHourCny ?? record.hourlyCny;
+    var followingRate = record.firstHourCny == null ? record.hourlyCny : record.followingHourCny;
+    var amount = Number.isFinite(firstRate) && (hours === 1 || Number.isFinite(followingRate)) ?
+      Math.round((firstRate + (hours === 1 ? 0 : (hours - 1) * followingRate)) * 100) / 100 : null;
+    return { duration: duration, hours: hours, amount: amount };
+  }
+
   function bookingSpot(id) {
     var record = find(id);
     if (!record || record.kind === 'publicParking') return null;
@@ -106,5 +117,6 @@
 
   global.SSParking = { districts: districts, records: records, find: find, dateKind: dateKind,
     dailyWindows: dailyWindows, sharingStatus: sharingStatus, distanceMeters: distanceMeters,
-    bookingSpot: bookingSpot, comparisonPrice: function (record) { return record.firstHourCny ?? record.hourlyCny; } };
+    bookingSpot: bookingSpot, estimateFee: estimateFee,
+    comparisonPrice: function (record) { return record.firstHourCny ?? record.hourlyCny; } };
 })(window);

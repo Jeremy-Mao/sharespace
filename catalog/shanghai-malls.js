@@ -112,6 +112,7 @@
         "address": "世纪大道8号",
         "hourlyCny": null,
         "firstHourCny": 16,
+        "followingHourCny": 16,
         "rateNote": "首小时 16 元，之后每半小时 8 元。超过 8 小时且不超过 24 小时按 8 小时计。为 2025 年公开参考，现价以现场公示为准。",
         "source": {
           "name": "必屋客 · 国金中心停车缴费说明",
@@ -381,6 +382,7 @@
         "address": "华山路1901号",
         "hourlyCny": null,
         "firstHourCny": 15,
+        "followingHourCny": 14,
         "rateNote": "报告所载首小时 15 元，之后每半小时 7 元。现价以现场为准。",
         "source": {
           "name": "《江苏省重点区域停车综合治理工作指南》",
@@ -416,6 +418,7 @@
         "address": "淮海中路999号",
         "hourlyCny": null,
         "firstHourCny": 15,
+        "followingHourCny": 20,
         "rateNote": "2023 年参考计费为首小时15元，之后每半小时10元，8至24小时按155元计。实际收费以现场为准。",
         "source": {
           "name": "City News Service · 上海商场停车指南",

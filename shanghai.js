@@ -7,6 +7,9 @@
   var booking = window.SSBooking;
   var form = document.getElementById('filters');
   var fields = form.elements;
+  var feeForm = document.getElementById('fee-estimator');
+  var feeFields = feeForm.elements;
+  var feeResult = document.getElementById('fee-result');
   var list = document.getElementById('lot-list');
   var count = document.getElementById('result-count');
   var mapStatus = document.getElementById('map-status');
@@ -53,10 +56,6 @@
     }).join('、');
   }
 
-  function selectionSlot() {
-    return { date: fields.date.value, start: fields.start.value, end: window.SSTimeFields.read(fields.end) };
-  }
-
   function sortKey(item, sort) {
     if (sort === 'hourly') return catalog.comparisonPrice(item.record) ?? Infinity;
     if (sort === 'monthly') return item.record.monthlyCny ?? Infinity;
@@ -64,12 +63,13 @@
     return item.distance ?? Infinity;
   }
 
-  function filterResults(slot, orders, now) {
+  function filterResults() {
     var query = fields.query.value.trim().toLowerCase();
     var price = fields.price.value === '' ? Infinity : fields.price.valueAsNumber;
     var radius = Number(fields.radius.value || (destination ? destinationRadius.value : 0));
-    var filterByTime = destination && slot.date && slot.start && slot.end && booking.minutes(slot.start) < booking.minutes(slot.end);
     var sort = fields.sort.value;
+    var orders = sort === 'time' ? data.load().orders : [];
+    var now = Date.now();
     return catalog.records.filter(function (record) {
       return (destination || record.category === 'mall') &&
         (!query || (record.name + record.district.name + record.address + (record.aliases || []).join('')).toLowerCase().includes(query)) &&
@@ -77,37 +77,28 @@
     }).map(function (record) {
       var distance = catalog.distanceMeters(reference, record.coordinate);
       return { record: record, distance: distance,
-        availability: filterByTime && record.kind !== 'publicParking' ? catalog.sharingStatus(record, slot) : null,
         next: sort === 'time' ? booking.firstSlot(catalog.bookingSpot(record.id), orders, now) : null };
     }).filter(function (item) {
-      return (!radius || item.distance !== null && item.distance <= radius) &&
-        (!filterByTime || item.availability === 'match');
+      return !radius || item.distance !== null && item.distance <= radius;
     }).sort(function (a, b) {
       var x = sortKey(a, sort), y = sortKey(b, sort);
       return (x < y ? -1 : x > y ? 1 : 0) || a.record.id.localeCompare(b.record.id);
     });
   }
 
-  function recordCard(item, slot, orders, now) {
+  function recordCard(item) {
     var r = item.record;
     if (r.kind === 'publicParking') return publicParkingCard(item);
     var query = new URLSearchParams({ parking: r.id });
-    var hasSlot = Boolean(slot.date && slot.start && slot.end);
-    if (hasSlot) {
-      ['date', 'start', 'end'].forEach(function (field) { query.set(field, slot[field]); });
-    }
-    var problems = hasSlot ? booking.check(catalog.bookingSpot(r.id), slot, orders, now) : '';
-    var canReserve = Number.isFinite(r.hourlyCny) && !problems;
-    var demoSpace = hasSlot ? (canReserve ? '模拟余位 1 个' :
-      problems.includes('已有预约') ? '模拟余位 0 个' : '模拟余位未计算') : '选定时段后查看模拟余位';
-    var hint = problems || (r.coordinate ? formattedDistance(item.distance) + ' · ' + r.coordinate.precision : '坐标未知 · 无法在地图定位');
+    var canReserve = Number.isFinite(r.hourlyCny);
+    var hint = r.coordinate ? formattedDistance(item.distance) + ' · ' + r.coordinate.precision : '坐标未知 · 无法在地图定位';
     return '<article class="lot" data-lot="' + escape(r.id) + '">' +
       '<div class="lot-title"><button type="button" data-select="' + escape(r.id) + '" aria-pressed="false">' + escape(r.name) + '</button>' +
       '<strong>' + formattedPrice(r.hourlyCny, '小时') + '</strong></div>' +
       '<p>' + escape(r.district.name + ' · ' + r.address) + '</p>' +
       '<p>月租 ' + formattedPrice(r.monthlyCny, '月') + ' · 公开共享泊位 ' +
         (Number.isFinite(r.sharedSpaces) ? r.sharedSpaces + ' 个' : '未知') + '</p>' +
-      '<p>' + demoSpace + ' · 实时余位未知</p>' +
+      '<p>可在模拟预约页选择日期和时段 · 实时余位未知</p>' +
       (item.next ? '<p class="next-slot">最早模拟时段 ' + escape(item.next.date + ' ' + item.next.start + '–' + item.next.end) + '</p>' : '') +
       '<details><summary>共享时段和出处</summary><p>工作日 ' + escape(formattedRanges(r.hours.workday)) +
         '<br>节假日 ' + escape(formattedRanges(r.hours.holiday)) + '</p>' +
@@ -155,17 +146,41 @@
       (record.coordinate ? rateLabel(record) + ' · ' + record.coordinate.precision : '坐标未知') : '';
   }
 
-  function select(id, viaMarker) {
+  function updateEstimate() {
+    var record = catalog.find(selectedId);
+    var start = feeFields.start.value;
+    var end = window.SSTimeFields.read(feeFields.end);
+    if (!record || !start || !end) {
+      feeResult.textContent = record ? '请输入开始时间和结束时间。' : '请选择停车场和起止时间。';
+      return;
+    }
+    var estimate = catalog.estimateFee(record, start, end);
+    if (!estimate) {
+      feeResult.textContent = '结束时间须晚于开始时间。当天午夜请选择「至 24:00」。';
+      return;
+    }
+    var hours = Math.floor(estimate.duration / 60);
+    var minutes = estimate.duration % 60;
+    var duration = (hours ? hours + ' 小时' : '') + (minutes ? (hours ? ' ' : '') + minutes + ' 分钟' : '');
+    var count = '停车 ' + duration + '，按 ' + estimate.hours + ' 小时计费';
+    feeResult.textContent = estimate.amount === null ?
+      '该时长的收费资料不完整，暂无法估算。' + count + '。' :
+      '预计 ¥' + estimate.amount + ' · ' + count;
+  }
+
+  function select(id, origin) {
     selectedId = id;
+    feeFields.lot.value = id;
+    updateEstimate();
     highlight();
     var record = catalog.find(id);
     if (!record) return;
-    if (viaMarker) {
+    if (origin === 'marker') {
       var card = list.querySelector('[data-lot="' + CSS.escape(id) + '"]');
       if (card) card.scrollIntoView({ block: 'nearest' });
     } else if (map && record.coordinate) {
       map.focus(record.coordinate, record.id);
-      if (!embedded && window.matchMedia('(max-width: 650px)').matches) {
+      if (origin === 'list' && !embedded && window.matchMedia('(max-width: 650px)').matches) {
         mapContainer.scrollIntoView({ block: 'nearest' });
       }
     }
@@ -181,24 +196,21 @@
   }
 
   function render() {
-    var slot = selectionSlot(), now = Date.now(), orders = data.load().orders;
-    var invalidTime = slot.start && slot.end && booking.minutes(slot.start) >= booking.minutes(slot.end);
-    var dateUnknown = slot.date && !catalog.dateKind(slot.date);
-    var complete = slot.date && slot.start && slot.end;
-    var status = !destination ? '搜索目的地后可按共享时段筛选。' :
-      invalidTime ? '结束时间须晚于开始时间。' :
-      dateUnknown ? '该日适用规则未确认。' :
-      complete ? '仅显示符合公开共享时段的记录。' : '时段筛选仅适用于已收录共享规则的场库。';
-    filterNote.textContent = '直线距离参考点为' + referenceLabel + '。' + status;
-    results = filterResults(slot, orders, now);
+    filterNote.textContent = '直线距离参考点为' + referenceLabel + '。';
+    results = filterResults();
     if (!results.some(function (item) { return item.record.id === selectedId; })) selectedId = null;
+    feeFields.lot.replaceChildren(new Option('选择停车场', ''), ...results.map(function (item) {
+      return new Option(item.record.name, item.record.id);
+    }));
+    feeFields.lot.value = selectedId || '';
+    updateEstimate();
     var located = results.filter(function (item) { return item.record.coordinate; }).length;
     document.getElementById('results-heading').textContent = destination ? destination.name + '附近的停车场' : '上海商场停车场';
     count.textContent = results.length + ' 条记录 · ' + located + ' 条有坐标' +
       (results.length === located ? '' : ' · ' + (results.length - located) + ' 条坐标未知');
-    list.innerHTML = results.length ? results.map(function (item) { return recordCard(item, slot, orders, now); }).join('') :
+    list.innerHTML = results.length ? results.map(recordCard).join('') :
       '<p class="empty-results">' + (destination ? '这个范围内暂无符合条件的收录场库。可以扩大范围。' :
-        '没有符合条件的场库。可以放宽距离、价格或时段。') + '</p>';
+        '没有符合条件的场库。可以放宽距离或价格。') + '</p>';
     renderMarkers();
     highlight();
   }
@@ -262,19 +274,20 @@
     }
   }
 
-  fields.date.min = data.dateStr(0);
-  fields.date.max = data.dateStr(6);
-  form.addEventListener('input', function (event) {
-    window.SSTimeFields.synchronize(event.target);
-    render();
-  });
+  form.addEventListener('input', render);
   form.addEventListener('submit', function (event) { event.preventDefault(); render(); });
-  document.getElementById('clear-time').addEventListener('click', function () {
-    fields.date.value = ''; fields.start.value = ''; window.SSTimeFields.clear(fields.end); render();
+  feeForm.addEventListener('input', function (event) {
+    if (event.target === feeFields.lot) {
+      select(feeFields.lot.value, 'estimator');
+    } else {
+      window.SSTimeFields.synchronize(event.target);
+      updateEstimate();
+    }
   });
+  feeForm.addEventListener('submit', function (event) { event.preventDefault(); updateEstimate(); });
   list.addEventListener('click', function (event) {
     var button = event.target.closest('[data-select]');
-    if (button) select(button.dataset.select, false);
+    if (button) select(button.dataset.select, 'list');
   });
   document.getElementById('show-shanghai').addEventListener('click', function () {
     destination = null;
@@ -321,7 +334,7 @@
   window.addEventListener('storage', function (event) { if (event.key === data.STORAGE_KEY) render(); });
   referenceButton.disabled = true;
   render();
-  providers.open(mapContainer, function (id) { select(id, true); }, function (text, canRetry) {
+  providers.open(mapContainer, function (id) { select(id, 'marker'); }, function (text, canRetry) {
     mapStatus.textContent = text;
     retryBasemapButton.hidden = !canRetry;
   }).then(function (provider) {
