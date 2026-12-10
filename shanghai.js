@@ -10,6 +10,7 @@
   var list = document.getElementById('lot-list');
   var count = document.getElementById('result-count');
   var mapStatus = document.getElementById('map-status');
+  var mapDensity = document.getElementById('map-density');
   var selection = document.getElementById('map-selection');
   var referenceButton = document.getElementById('update-reference');
   var filterNote = document.getElementById('filter-note');
@@ -169,6 +170,15 @@
     }
   }
 
+  function renderMarkers() {
+    if (!map) return;
+    map.setRecords(results.map(function (item) { return item.record; }));
+    map.highlight(selectedId);
+    mapDensity.textContent = map.zoom() < providers.streetZoom ?
+      '总览只显示商场。点击聚合图钉或放大，可查看小区和其他停车场。' :
+      '街区视图显示商场、小区和其他收录停车场。';
+  }
+
   function render() {
     var slot = selectionSlot(), now = Date.now(), orders = data.load().orders;
     var invalidTime = slot.start && slot.end && booking.minutes(slot.start) >= booking.minutes(slot.end);
@@ -187,7 +197,7 @@
     list.innerHTML = results.length ? results.map(function (item) { return recordCard(item, slot, orders, now); }).join('') :
       '<p class="empty-results">' + (destination ? '这个范围内暂无符合条件的收录场库。可以扩大范围。' :
         '没有符合条件的场库。可以放宽距离、价格或时段。') + '</p>';
-    if (map) map.setRecords(results.map(function (item) { return item.record; }));
+    renderMarkers();
     highlight();
   }
 
@@ -271,12 +281,34 @@
     var button = event.target.closest('[data-select]');
     if (button) select(button.dataset.select, false);
   });
-  document.getElementById('show-xuhui').addEventListener('click', function () { if (map) map.showDistrict(); });
-  document.getElementById('show-shanghai').addEventListener('click', function () { if (map) map.showCity(); });
+  function resetMapArea(district, point, label) {
+    destination = null;
+    destinationInput.value = '';
+    destinationMatches.replaceChildren();
+    destinationMatches.hidden = true;
+    destinationStatus.textContent = '可输入上海的公共场馆、商场或街道。';
+    reference = point;
+    referenceLabel = label;
+    selectedId = null;
+    fields.district.value = district;
+    fields.radius.value = '';
+    if (map) map.clearDestination();
+    render();
+  }
+
+  document.getElementById('show-xuhui').addEventListener('click', function () {
+    resetMapArea('310104', providers.xuhui, '徐汇地图中心');
+    if (map) map.showDistrict();
+  });
+  document.getElementById('show-shanghai').addEventListener('click', function () {
+    resetMapArea('', providers.shanghai, '上海地图中心');
+    if (map) map.showCity();
+  });
   basemapButton.addEventListener('click', function () { if (map && map.toggleBasemap) map.toggleBasemap(); });
   referenceButton.addEventListener('click', function () {
     if (!map || !map.referencePoint) return;
     destination = null;
+    map.clearDestination();
     reference = map.referencePoint();
     referenceLabel = '所选地图中心';
     render();
@@ -306,6 +338,7 @@
     mapStatus.textContent = text;
   }, catalog.records).then(function (provider) {
     map = provider;
+    if (map) map.onZoom(renderMarkers);
     basemapButton.hidden = !map || !map.toggleBasemap;
     referenceButton.disabled = !map || !map.referencePoint;
     render();
