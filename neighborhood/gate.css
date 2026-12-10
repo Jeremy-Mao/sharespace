@@ -1,0 +1,69 @@
+:root {
+  --canvas: #e9f0f7;
+  --ink: #162e44;
+  --muted: #456078;
+  --line: #d3e1ee;
+  --green: #205982;
+  --soft: #e5f0fa;
+}
+body { background: var(--canvas); }
+.phone-shell {
+  width: min(100%, 520px); min-height: 100dvh; margin: auto; background: #f4f8fc;
+  display: flex; flex-direction: column; border-inline: 1px solid var(--line);
+}
+.gate-header {
+  position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between;
+  min-height: 66px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: white;
+}
+.gate-header small { display: block; font-size: .73rem; letter-spacing: 0; }
+.gate-header #role-label { padding: 5px 9px; border-radius: 8px; color: #194e74; background: #edf4fb; font-size: .85rem; }
+.gate-content { flex: 1; padding: 17px 13px 22px; min-width: 0; }
+.gate-content h1 { font-size: clamp(1.65rem, 5vw, 2.15rem); letter-spacing: -.035em; }
+.gate-content h2 { font-size: 1.1rem; }
+.gate-content .panel { padding: 13px; }
+.gate-content .narrow { margin-inline: 0; }
+.gate-footer { position: sticky; bottom: 0; z-index: 2; padding: 5px 8px max(5px, env(safe-area-inset-bottom)); background: white; border-top: 1px solid var(--line); }
+.gate-footer nav { display: flex; flex-wrap: nowrap; justify-content: space-around; gap: 3px; }
+.gate-footer a { min-width: 0; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 3px 2px; font-size: .79rem; text-align: center; }
+.gate-footer a[aria-current="page"] { border-radius: 8px; background: #e7f0fa; text-decoration: none; }
+.nav-mark { font-size: 1.02rem; line-height: 1; }
+.intro-panel { background: #173b59; color: white; padding: 17px 14px; border-radius: 14px; }
+.intro-panel p { margin-top: 6px; color: #e0eefb; }
+.line-item { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+.line-item + .line-item { margin-top: 6px; }
+.line-item strong:last-child { text-align: right; }
+.state { color: var(--muted); font-size: .83rem; font-weight: 650; }
+.state.can { color: #175440; }
+.state.warn { color: #80521d; }
+.gate-form { display: grid; gap: 10px; }
+.gate-content .actions { gap: 7px; }
+.gate-content .actions button { padding-inline: 10px; }
+.gate-content .button-wide { width: 100%; }
+.gate-content details > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; min-height: 44px; }
+.gate-content details > summary::after { content: "+"; color: var(--green); }
+.gate-content details[open] > summary::after { content: "−"; }
+.gate-content details > :not(summary) { margin-top: 8px; }
+.gate-content .check { display: flex; min-height: 44px; }
+.gate-content .check input { flex: none; }
+.gate-content .weekdays { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); }
+.gate-content .weekdays .check { justify-content: center; gap: 2px; flex-direction: column; }
+.gate-content .pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.gate-content .pill-row button[aria-pressed="true"] { background: var(--green); color: white; }
+.gate-content .status-note { padding: 9px 10px; border-radius: 8px; background: var(--soft); font-size: .88rem; }
+.gate-content .ticket-code { display: block; padding: 7px; background: #edf4fb; }
+.gate-content .fee { color: #17547e; font-size: 1.22rem; }
+.gate-timeline { display: grid; gap: 8px; }
+.timeline-header, .slot-lane { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 6px; align-items: center; }
+.timeline-header span:first-child { font-size: .75rem; }
+.ticks { display: flex; justify-content: space-between; font-size: .71rem; color: var(--muted); }
+.lane { position: relative; height: 14px; border-radius: 3px; background: #e0e8ef; }
+.lane i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: #73b69f; }
+.lane i.occupied { background: #ba823c; top: 3px; bottom: 3px; }
+.lane i.clearing { background: #5081b7; top: 3px; bottom: 3px; }
+.slot-label { font-size: .79rem; }
+.slot-times { grid-column: 2; color: var(--muted); font-size: .76rem; }
+@media(max-width: 360px) {
+  .gate-content { padding-inline: 9px; }
+  .gate-content .panel { padding-inline: 10px; }
+  .gate-content .weekdays { gap: 2px; }
+}
