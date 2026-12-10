@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7f2">
+  <title>ShareSpace · 青禾小区访客停车</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#visit"><span class="logo" aria-hidden="true">P</span>ShareSpace</a>
+      <nav aria-label="网站导航">
+        <a href="#visit">访客停车</a>
+        <a href="#lookup">预约查询</a>
+        <a href="#account" id="account-link">业主 / 物业登录</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <section id="visit" class="view">
+      <div class="hero">
+        <div>
+          <p class="eyebrow"><span></span> 青禾小区 · 共享停车</p>
+          <h1>来访停车</h1>
+          <p class="lead">选好到达时间，提前约个车位。停车费 ¥10 / 小时，按分钟计费。</p>
+        </div>
+        <button type="button" class="secondary" id="assistant-toggle" aria-controls="assistant-panel" aria-expanded="false">停车助手</button>
+      </div>
+      <form class="panel filter" id="search-form">
+        <label>到达时间 <small>北京时间</small><input type="datetime-local" name="start" required></label>
+        <label>停留时长 <small>分钟</small><input type="number" name="minutes" min="1" max="1440" value="120" required></label>
+        <label>靠近楼栋<select name="building"><option value="0">不限</option><option value="1">1 号楼</option><option value="2">2 号楼</option><option value="3">3 号楼</option></select></label>
+        <button type="submit">查询车位</button>
+      </form>
+      <form id="assistant-panel" class="panel assistant" hidden>
+        <label>告诉助手你的停车计划
+          <textarea name="request" required rows="2" placeholder="明天下午两点到，停两小时，靠近3号楼"></textarea>
+        </label>
+        <div class="actions"><button type="submit">用助手查询</button><small>支持今天、明天、后天和具体日期</small></div>
+        <p class="message" id="assistant-message" role="status"></p>
+      </form>
+      <div class="visit-layout">
+        <section class="panel plan-panel" aria-labelledby="plan-title">
+          <div class="section-head"><div><h2 id="plan-title">车位导览</h2><p class="muted"><span id="spot-count">25</span> 个车位 · 青禾小区示意图</p></div><span class="north" aria-label="上方为北">↑ 北</span></div>
+          <div class="plan" id="plan"></div>
+          <div class="legend"><span><i></i> 按排期可预约</span><span><i></i> 查询后标注</span></div>
+          <p class="map-detail" id="map-detail" aria-live="polite">点选车位，查看位置和进场路线。</p>
+        </section>
+        <section class="panel results-panel" aria-labelledby="results-title">
+          <h2 id="results-title">预约推荐</h2>
+          <p class="message muted" id="visit-message" role="status">查询到达时间和停留时长后查看推荐。</p>
+          <div id="results"></div>
+        </section>
+      </div>
+    </section>
+    <section id="lookup" class="view narrow" hidden>
+      <h1>预约查询</h1>
+      <form id="lookup-form" class="panel stack">
+        <label>预约查询码<input name="code" required autocomplete="off" placeholder="输入预约成功后显示的查询码"></label>
+        <button type="submit">查询预约</button>
+      </form>
+      <p class="message" id="lookup-message" role="status"></p>
+      <div id="lookup-result"></div>
+    </section>
+    <section id="account" class="view" hidden>
+      <div class="section-head account-heading"><h1>业主 / 物业</h1><button type="button" class="secondary" id="logout" hidden>退出登录</button></div>
+      <form id="login-form" class="panel stack narrow">
+        <label>账号<input name="username" autocomplete="username" required></label>
+        <label>密码<input type="password" name="password" autocomplete="current-password" required></label>
+        <button type="submit">登录</button>
+        <details><summary>课堂演示账号</summary><p>业主 <code>owner01</code> / <code>Owner2026</code></p><p>物业 <code>property</code> / <code>Property2026</code></p></details>
+      </form>
+      <p class="message" id="account-message" role="status"></p>
+      <div id="dashboard"></div>
+    </section>
+  </main>
+  <footer class="container footer">ShareSpace · Agent AI 课程项目 <span>模拟预约与支付 · 实际在位状态未知</span></footer>
+  <dialog id="booking-dialog" aria-labelledby="booking-title">
+    <form id="booking-form" class="stack">
+      <div class="section-head"><h2 id="booking-title">确认模拟预约</h2><button type="button" class="secondary" id="close-dialog">关闭</button></div>
+      <div id="booking-summary"></div>
+      <p class="message" id="booking-message" role="status"></p>
+      <button type="submit">模拟支付并预约</button>
+    </form>
+  </dialog>
+</body>
+</html>

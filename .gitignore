@@ -25,3 +25,4 @@ Thumbs.db
 .openai/
 .sites-checkout/
 .sites-runtime/
+/neighborhood/*.sqlite3*
