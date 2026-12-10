@@ -29,4 +29,28 @@ python -m http.server 8765 --bind 127.0.0.1
 
 样例集中在 `data.js`。预约校验、计价和推荐使用 `booking.js`。本地记录保存在当前浏览器和站点地址下，刷新后保留。Chrome 和 Edge 支持用 Web Locks 串行处理同源标签页写入。
 
-角色切换用于展示流程。支付、提现、地图位置和需求预测使用模拟数据。停车助手使用规则筛选和排序。多人独立账户、跨设备同步和模型接入待后续接入。试用时请使用合成联系方式和车牌。
+角色切换用于展示流程。支付、提现、首页样例地图和需求预测使用模拟数据。停车助手使用规则筛选和排序。多人独立账户、跨设备同步和模型接入待后续接入。试用时请使用合成联系方式和车牌。
+
+## 第二阶段 · 上海停车地图
+
+启动上面的本地服务后，打开 [上海停车地图](http://127.0.0.1:8765/shanghai.html)。底图默认显示徐汇区，可以切换到全上海。场库清单当前覆盖徐汇区。列表支持名称、行政区、临停价、参考点直线距离和指定时段筛选，并可按临停价、月租、距离及最早可模拟预约时间排序。
+
+### 数据出处与边界
+
+- 场库地址、收费、错峰共享泊位和时段来自 2026-12-09 的上海本地宝清单。该清单的签约指引指向「上海停车」。徐汇区政府的早期报道可以验证官方签约入口，报道的历史总数与此快照不同。尚未查到这 38 条记录的逐项原始官方表或明确开放许可。本项目仅整理事实字段，保留出处链接。原文、图片和页面版式未收录。正式发布前建议取得数据方允许公开再利用的确认或取得开放授权数据集。 [清单](https://sh.bendibao.com/traffic/2026129/310813.shtm) · [徐汇区政府公告](https://www.shanghai.gov.cn/nw17239/20250825/eb3602385d8b4019b037941c1ae7b07a.html)
+- 坐标依据 OpenStreetMap 上海区域公共数据离线匹配，使用门牌、楼宇或场馆参考点。参考点不代表车库入口。没有可靠匹配的记录保留在列表，坐标及距离显示未知。坐标记录与停车场价格数据独立维护。底图通过 Leaflet 加载 OpenStreetMap 按需瓦片。 [坐标数据许可](https://www.openstreetmap.org/copyright) · [上海区域数据](https://download.openstreetmap.fr/extracts/asia/china/) · [瓦片使用政策](https://operations.osmfoundation.org/policies/tiles/)
+- 时段按北京时间处理，跨午夜时段可匹配到次日凌晨。普通周末的适用规则未从清单确认，筛选保留未知。模拟预约一次选同一个日历日，可选择 24:00 作为结束时间。调休规则覆盖 2026 和 2027 年。 [2026 年放假通知](https://www.gov.cn/gongbao/2025/issue_12406/material/gwygb202532.pdf#page=18) · [2027 年放假通知](https://chinajob.mohrss.gov.cn/h5/c/2026-11-09/635850.shtml)
+- 每个场库有一个独立的课堂模拟名额，公开共享泊位数仅为资料当时的配额。模拟预约沿用原有浏览器存储、时段冲突检查和三方消息，不发送订单给真实场库。临停价仅用于模拟计价，页面不提供实时库存、真实支付或月租签约。
+
+### 高德接入清单
+
+1. 注册并按高德要求认证开放平台开发者，创建 Web 端（JS API）Key。按控制台的白名单规则配置本地开发与部署域名，包括实际使用的 `jeremy-mao.github.io`。
+2. 部署符合高德说明的 HTTPS 代理，在服务端配置 JS API 安全密钥；代理地址以 `/_AMapService` 结尾。安全密钥不应进入 HTML、Git 或 Pages。GitHub Pages 本身只托管静态文件。
+3. 把 `map-config.example.json` 复制成 Git 已忽略的 `map-config.local.json`，只填写浏览器可用的域名受限 Web Key 和代理地址。用 `shanghai.html?map=amap` 在本地验证。该模式用高德转换 WGS84 坐标。配置缺失时会使用开放底图。
+4. 若要补齐未匹配坐标，可另申请高德 Web 服务 API Key，由服务端或本地受控脚本做地理编码。核对返回的城区、门牌和匹配级别后再导入，并核对高德条款是否允许储存和再发布相应结果。
+
+[高德 JS API 准备文档](https://lbs.gaode.com/api/javascript-api-v2/prerequisites) · [安全密钥配置](https://lbs.gaode.com/api/javascript-api-v2/guide/abc/jscode) · [地理编码](https://developer.amap.com/api/javascript-api-v2/guide/services/geocoder)
+
+### 导入其他行政区
+
+为新区新增与 `catalog/xuhui.js` 同结构的数据文件，并在两个入口页中于 `parking-catalog.js` 之前加载。每条记录使用含行政区划代码的稳定 ID，保留发布日期和来源链接。价格和泊位数未知时用 `null`，时段分工作日和节假日。坐标独立记录来源、坐标系和位置精度。OpenStreetMap 底图使用 WGS84，已有高德 GCJ-02 数据不能直接混入该坐标表。

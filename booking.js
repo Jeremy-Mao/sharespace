@@ -48,10 +48,17 @@
     var start = minutes(slot.start), end = minutes(slot.end);
     if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return '结束时间需要晚于开始时间';
     if (timestamp(slot.date, slot.start) <= now) return '开始时间已过，请重新选择';
-    var day = new Date(slot.date + 'T00:00:00Z').getUTCDay();
-    var schedule = spot.schedule;
-    if (!schedule.days.includes(day) || start < minutes(schedule.start) || end > minutes(schedule.end)) {
-      return '这段时间不在车位的共享时段内';
+    if (spot.publicParking) {
+      if (!Number.isFinite(spot.price)) return '临停价格未知，暂无法模拟计价';
+      var availability = global.SSParking.sharingStatus(spot.publicParking, slot);
+      if (availability === 'unknown') return '该日期的共享时段未确认';
+      if (availability !== 'match') return '这段时间不在资料公布的共享时段内';
+    } else {
+      var day = new Date(slot.date + 'T00:00:00Z').getUTCDay();
+      var schedule = spot.schedule;
+      if (!schedule.days.includes(day) || start < minutes(schedule.start) || end > minutes(schedule.end)) {
+        return '这段时间不在车位的共享时段内';
+      }
     }
     var conflict = orders.some(function (order) {
       return order.spotId === spot.id && order.date === slot.date && holdsSlot(order, now) &&
@@ -64,9 +71,13 @@
     if (!spot || spot.status !== 'active') return null;
     for (var offset = 0; offset < 7; offset++) {
       var date = D.dateStr(offset);
-      for (var start = minutes(spot.schedule.start); start + 60 <= minutes(spot.schedule.end); start += 30) {
-        var slot = { date: date, start: timeAt(start), end: timeAt(start + 60) };
-        if (!check(spot, slot, orders, now)) return slot;
+      var ranges = spot.publicParking ? global.SSParking.dailyWindows(spot.publicParking, date).ranges :
+        [[minutes(spot.schedule.start), minutes(spot.schedule.end)]];
+      for (var range of ranges) {
+        for (var start = range[0]; start + 60 <= range[1]; start += spot.publicParking ? 15 : 30) {
+          var slot = { date: date, start: timeAt(start), end: timeAt(start + 60) };
+          if (!check(spot, slot, orders, now)) return slot;
+        }
       }
     }
     return null;
