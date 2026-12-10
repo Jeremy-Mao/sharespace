@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f0f5fd">
   <title>上海停车地图 · ShareSpace</title>
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="shanghai.css?v=city10">
+  <link rel="stylesheet" href="shanghai.css?v=fee11">
 </head>
 <body>
   <header class="site-header">
@@ -43,24 +43,31 @@
       <ul id="destination-matches" hidden aria-label="选择目的地"></ul>
     </section>
 
-    <form id="filters" class="filters" role="search" aria-label="筛选停车场">
-      <label class="search">搜索停车场<input name="query" type="search" placeholder="名称或地址"></label>
-      <label>首小时价格上限（元）<input name="price" type="number" min="0" step="0.5" placeholder="不限"></label>
-      <label>直线距离<select name="radius"><option value="">不限</option><option value="1000">1 公里内</option>
-        <option value="3000">3 公里内</option><option value="5000">5 公里内</option><option value="10000">10 公里内</option></select></label>
-      <label>排序<select name="sort"><option value="distance">距离最近</option><option value="hourly">首小时价格最低</option>
-        <option value="monthly">月租最低</option><option value="time">最早可模拟预约</option></select></label>
-      <div class="time-filters">
-        <label>停车日期<input type="date" name="date"></label>
-        <div class="time-field"><label>开始时间<input type="time" name="start"></label></div>
-        <div class="time-field">
-          <label>结束时间<input type="time" name="end"></label>
-          <label class="midnight-toggle"><input type="checkbox" data-time-midnight>至 24:00</label>
+    <section class="parking-tools" aria-label="停车场筛选和费用估算">
+      <form id="filters" class="filters" role="search" aria-label="筛选停车场">
+        <label class="search">搜索停车场<input name="query" type="search" placeholder="名称或地址"></label>
+        <label>首小时价格上限（元）<input name="price" type="number" min="0" step="0.5" placeholder="不限"></label>
+        <label>直线距离<select name="radius"><option value="">不限</option><option value="1000">1 公里内</option>
+          <option value="3000">3 公里内</option><option value="5000">5 公里内</option><option value="10000">10 公里内</option></select></label>
+        <label>排序<select name="sort"><option value="distance">距离最近</option><option value="hourly">首小时价格最低</option>
+          <option value="monthly">月租最低</option><option value="time">最早可模拟预约</option></select></label>
+        <p class="filter-note" id="filter-note" role="status">直线距离以地图参考点计算。</p>
+      </form>
+      <form id="fee-estimator" class="fee-estimator" aria-labelledby="fee-title">
+        <h2 id="fee-title">停车费用估算</h2>
+        <div class="fee-fields">
+          <label class="fee-lot">停车场<select name="lot" id="estimate-lot" required></select></label>
+          <div class="time-field"><label>开始时间<input id="estimate-start" type="time" name="start" required></label></div>
+          <div class="time-field">
+            <label>结束时间<input id="estimate-end" type="time" name="end" required></label>
+            <label class="midnight-toggle"><input type="checkbox" data-time-midnight>至 24:00</label>
+          </div>
+          <button class="button" type="submit">估算费用</button>
         </div>
-        <button type="button" id="clear-time" class="button secondary">清除时段</button>
-      </div>
-      <p class="filter-note" id="filter-note" role="status">距离以地图参考点计算；时段筛选依据清单和放假安排推算。</p>
-    </form>
+        <output id="fee-result" for="estimate-lot estimate-start estimate-end">请选择停车场和起止时间。</output>
+        <p class="fee-note">同一天的停车时长向上取整。优惠、免费时长和封顶金额以现场公示为准。</p>
+      </form>
+    </section>
 
     <div class="workspace">
       <section class="map-panel" aria-label="上海底图与停车场价格标记">
@@ -93,13 +100,13 @@
   <script src="data.js"></script>
   <script src="catalog/xuhui.js?v=maps3"></script>
   <script src="catalog/xuhui-coordinates.js"></script>
-  <script src="catalog/shanghai-malls.js?v=city10"></script>
+  <script src="catalog/shanghai-malls.js?v=fee11"></script>
   <script src="catalog/shanghai-mall-coordinates.js?v=city10"></script>
-  <script src="parking-catalog.js"></script>
+  <script src="parking-catalog.js?v=fee11"></script>
   <script src="destination-search.js"></script>
   <script src="time-fields.js"></script>
   <script src="booking.js"></script>
   <script src="map-providers.js?v=city10"></script>
-  <script src="shanghai.js?v=city10"></script>
+  <script src="shanghai.js?v=fee11"></script>
 </body>
 </html>
