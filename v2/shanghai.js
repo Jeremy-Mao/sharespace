@@ -13,6 +13,7 @@
   var selection = document.getElementById('map-selection');
   var referenceButton = document.getElementById('update-reference');
   var filterNote = document.getElementById('filter-note');
+  var basemapButton = document.getElementById('switch-basemap');
   var destinationForm = document.getElementById('destination-form');
   var destinationInput = destinationForm.elements.place;
   var destinationRadius = destinationForm.elements.radius;
@@ -50,7 +51,7 @@
   }
 
   function selectionSlot() {
-    return { date: fields.date.value, start: fields.start.value, end: fields.end.value };
+    return { date: fields.date.value, start: fields.start.value, end: window.SSTimeFields.read(fields.end) };
   }
 
   function sortKey(item, sort) {
@@ -258,18 +259,13 @@
   if (districts.has('310104')) fields.district.value = '310104';
   fields.date.min = data.dateStr(0);
   fields.date.max = data.dateStr(6);
-  [fields.start, fields.end].forEach(function (field) {
-    field.add(new Option('任意时段', ''));
-    for (var time = 0; time <= 1440; time += 15) {
-      var label = booking.timeAt(time);
-      field.add(new Option(label, label));
-    }
+  form.addEventListener('input', function (event) {
+    window.SSTimeFields.synchronize(event.target);
+    render();
   });
-
-  form.addEventListener('input', render);
   form.addEventListener('submit', function (event) { event.preventDefault(); render(); });
   document.getElementById('clear-time').addEventListener('click', function () {
-    fields.date.value = ''; fields.start.value = ''; fields.end.value = ''; render();
+    fields.date.value = ''; fields.start.value = ''; window.SSTimeFields.clear(fields.end); render();
   });
   list.addEventListener('click', function (event) {
     var button = event.target.closest('[data-select]');
@@ -277,6 +273,7 @@
   });
   document.getElementById('show-xuhui').addEventListener('click', function () { if (map) map.showDistrict(); });
   document.getElementById('show-shanghai').addEventListener('click', function () { if (map) map.showCity(); });
+  basemapButton.addEventListener('click', function () { if (map && map.toggleBasemap) map.toggleBasemap(); });
   referenceButton.addEventListener('click', function () {
     if (!map || !map.referencePoint) return;
     destination = null;
@@ -309,6 +306,7 @@
     mapStatus.textContent = text;
   }, catalog.records).then(function (provider) {
     map = provider;
+    basemapButton.hidden = !map || !map.toggleBasemap;
     referenceButton.disabled = !map || !map.referencePoint;
     render();
     focusDestination();

@@ -315,7 +315,7 @@
   /* ----- 首页 ----- */
   function renderHome() {
     return '<div class="page tight">' +
-      '<iframe class="destination-map-frame" src="shanghai.html?embed=1&amp;v=destination2" title="上海停车地图与目的地搜索"></iframe>' +
+      '<iframe class="destination-map-frame" src="shanghai.html?embed=1&amp;v=maps3" title="上海停车地图与目的地搜索"></iframe>' +
       '<button class="home-cta" data-act="go" data-page="submit"><span class="ico">' + icon('doc', 18) + '</span>' +
       '<span class="grow"><b>客户提交订单</b><span>使用课堂样例演示一笔预约</span></span></button>' +
       '<button class="home-cta assistant-cta" data-act="go" data-page="assistant"><span class="ico">' + icon('sparkle', 18) + '</span>' +
@@ -353,8 +353,8 @@
       '<form class="card assistant-form" id="assistant-form">' +
       '<label class="field">停车日期<input class="input" type="date" name="date" required min="' + D.dateStr(0) +
       '" max="' + D.dateStr(6) + '" value="' + esc(criteria.date) + '"></label>' +
-      '<div class="row gap12"><label class="field grow">开始时间<select class="select" name="start">' + timeSelect(criteria.start) + '</select></label>' +
-      '<label class="field grow">结束时间<select class="select" name="end">' + timeSelect(criteria.end) + '</select></label></div>' +
+      '<div class="row gap12 time-input-row">' + timeInput('开始时间', 'start', criteria.start, false, true) +
+      timeInput('结束时间', 'end', criteria.end, true, true) + '</div>' +
       '<div class="row gap12"><label class="field grow">每小时预算（元）<input class="input" type="number" name="budget" min="1" max="99" step="0.5" required value="' + esc(criteria.budget) + '"></label>' +
       '<label class="field grow">最远步行距离（米）<input class="input" type="number" name="distance" min="1" max="5000" required value="' + esc(criteria.distance) + '"></label></div>' +
       '<button class="btn btn-primary btn-lg" type="submit">查找车位</button></form>' +
@@ -378,12 +378,12 @@
     event.preventDefault();
     var data = new FormData(event.target);
     var criteria = {
-      date: data.get('date'), start: data.get('start'), end: data.get('end'),
+      date: data.get('date'), start: data.get('start'), end: window.SSTimeFields.read(event.target.elements.end),
       budget: Number(data.get('budget')), distance: Number(data.get('distance'))
     };
     readSharedState();
     ui.assistantCriteria = criteria;
-    ui.assistantError = B.minutes(criteria.end) <= B.minutes(criteria.start) ? '结束时间需要晚于开始时间。' : '';
+    ui.assistantError = !(B.minutes(criteria.end) > B.minutes(criteria.start)) ? '结束时间需要晚于开始时间。' : '';
     render(false);
   });
   function spotCard(s) {
@@ -475,15 +475,14 @@
   }
 
   /* ----- 预约支付 ----- */
-  function timeOptions(step) {
-    step = step || 30;
-    return Array.from({ length: 1440 / step + 1 }, function (_, index) { return B.timeAt(index * step); });
-  }
-
-  function timeSelect(selected) {
-    return timeOptions().map(function (time) {
-      return '<option' + (time === selected ? ' selected' : '') + '>' + time + '</option>';
-    }).join('');
+  function timeInput(label, field, value, end, named) {
+    var atMidnight = end && value === '24:00';
+    return '<div class="time-field grow"><label class="sub">' + label +
+      '<input class="input" type="time" ' + (named ? 'name="' : 'data-field="') + field +
+      '" value="' + esc(atMidnight ? '' : value) + '"' + (named ? ' required' : '') +
+      (atMidnight ? ' disabled' : '') + '></label>' +
+      (end ? '<label class="midnight-toggle sub"><input type="checkbox" data-time-midnight' +
+        (atMidnight ? ' checked' : '') + '>至 24:00</label>' : '') + '</div>';
   }
 
   function defaultSlot(spot) {
@@ -519,13 +518,6 @@
       dates += '<button class="date-cell ' + (b.date === ds ? 'on' : '') + '" data-act="date" data-date="' + ds + '">' +
         '<div class="w">' + (i === 0 ? '今天' : D.weekOf(ds).replace('周', '周')) + '</div><div class="d">' + d.getDate() + '</div></button>';
     }
-    var step = s.publicParking ? 15 : 30;
-    var opts = timeOptions(step).map(function (t) {
-      return '<option value="' + t + '"' + (t === b.start ? ' selected' : '') + '>' + t + '</option>';
-    }).join('');
-    var optsEnd = timeOptions(step).map(function (t) {
-      return '<option value="' + t + '"' + (t === b.end ? ' selected' : '') + '>' + t + '</option>';
-    }).join('');
     return '<div class="page">' +
       '<div class="card"><div class="row gap10" style="gap:10px">' +
       '<div style="width:62px;height:62px;border-radius:10px;overflow:hidden;flex:0 0 auto">' + photoHTML(s) + '</div>' +
@@ -539,11 +531,8 @@
       '<div class="row gap8" style="overflow-x:auto;padding-top:12px">' + dates + '</div></div>' +
 
       '<div class="card"><div class="card-title">选择停车时段</div>' +
-      '<div class="row gap12" style="margin-top:12px"><div class="grow"><label class="sub">开始时间</label>' +
-      '<select class="select" data-field="bs" style="margin-top:5px">' + opts + '</select></div>' +
-      '<div style="padding-top:26px;color:var(--muted)">→</div>' +
-      '<div class="grow"><label class="sub">结束时间</label>' +
-      '<select class="select" data-field="be" style="margin-top:5px">' + optsEnd + '</select></div></div>' +
+      '<div class="row gap12 time-input-row">' + timeInput('开始时间', 'bs', b.start) +
+      timeInput('结束时间', 'be', b.end, true) + '</div>' +
       '<div class="notice">' + icon('clock') + '<span>' + (s.publicParking ?
         '按公开共享时段筛选，普通周末适用规则未确认。' : '共享时段 ' + s.schedule.start + '–' + s.schedule.end) +
       '</span></div><div class="slot-feedback" id="booking-feedback" aria-live="polite">' + bookingFeedback(s, b) + '</div></div>' +
@@ -647,7 +636,7 @@
   function renderOrderDetail() {
     var o = getOrder(ui.selectedOrder);
     if (!o) return emptyHTML('订单不存在', '');
-    var s = getSpot(o.spotId) || { name: '已删除车位', address: '', entry: '', spotNo: '-' };
+    var s = getSpot(o.spotId) || { name: o.spotName || '已删除车位', address: '', entry: '', spotNo: '-' };
     var sp = split(o.amount), status = B.status(o, Date.now());
     return '<div class="page">' +
       '<div class="card" style="text-align:center"><div class="status ' + statusClass(status) + '" style="display:inline-block">' + esc(status) + '</div>' +
@@ -704,14 +693,6 @@
     var d = ui.submitDraft;
     var spots = state.spots.filter(function (s) { return s.status === 'active'; });
     var chosen = getSpot(d.spotId);
-    var hours = Math.max(0, (timeToMin(d.end) - timeToMin(d.start)) / 60);
-    var amount = hours * (chosen ? chosen.price : 0);
-    var opts = timeOptions().map(function (t) {
-      return '<option value="' + t + '"' + (t === d.start ? ' selected' : '') + '>' + t + '</option>';
-    }).join('');
-    var optsEnd = timeOptions().map(function (t) {
-      return '<option value="' + t + '"' + (t === d.end ? ' selected' : '') + '>' + t + '</option>';
-    }).join('');
     var dates = '';
     for (var i = 0; i < 7; i++) {
       var ds = D.dateStr(i), dt = new Date(ds.replace(/-/g, '/'));
@@ -730,26 +711,37 @@
       '<div class="field"><label>目标车位</label><select class="select" data-field="sspot">' +
       spots.map(function (s) { return '<option value="' + s.id + '"' + (s.id === d.spotId ? ' selected' : '') + '>' + esc(s.name) + ' · ¥' + money(s.price) + '/h</option>'; }).join('') + '</select></div>' +
       '<div class="field"><label>停车日期</label><div class="row gap8" style="overflow-x:auto;padding-top:2px">' + dates + '</div></div>' +
-      '<div class="field"><label>停车时段</label><div class="row gap12"><div class="grow"><select class="select" data-field="sstart">' + opts + '</select></div>' +
-      '<span style="padding-top:12px">至</span><div class="grow"><select class="select" data-field="send">' + optsEnd + '</select></div></div></div>' +
-      '<div class="slot-feedback">' + bookingFeedback(chosen, d) + '</div>' +
+      '<div class="row gap12 time-input-row">' + timeInput('开始时间', 'sstart', d.start) +
+      timeInput('结束时间', 'send', d.end, true) + '</div>' +
+      '<div class="slot-feedback" id="submit-feedback" aria-live="polite">' + bookingFeedback(chosen, d) + '</div>' +
       '<div class="field"><label>备注（选填）</label><textarea class="textarea" data-field="snote" placeholder="例如：需要充电车位">' + esc(d.note) + '</textarea></div></div>' +
 
-      '<div class="card"><div class="card-title">费用预览</div>' +
-      '<div class="price-row"><span>停车单价</span><span>¥' + money(chosen ? chosen.price : 0) + ' / 小时</span></div>' +
-      '<div class="price-row"><span>停车时长</span><span>' + (hours > 0 ? durationText(hours) : '请选择有效时段') + '</span></div>' +
-      '<div class="price-row total"><span>订单金额</span><b>¥' + money(amount) + '</b></div>' +
-      '<div class="divider"></div>' +
-      '<div class="split-bar"><i style="width:70%;background:#2878F0"></i><i style="width:10%;background:#18A97A"></i><i style="width:20%;background:#E89A20"></i></div>' +
-      '<div class="split-legend"><span>业主 70%<b>¥' + money(amount * .7) + '</b></span>' +
-      '<span style="text-align:center">物业 10%<b>¥' + money(amount * .1) + '</b></span>' +
-      '<span style="text-align:right">平台 20%<b>¥' + money(amount * .2) + '</b></span></div></div>' +
+      '<div class="card"><div class="card-title">费用预览</div><div id="submit-quote">' + submitQuoteHTML(chosen, d) + '</div></div>' +
 
       '<button class="btn btn-primary btn-lg" style="margin-top:16px" data-act="submit-order">提交订单并通知三方</button>' +
       '<p class="sub" style="text-align:center;margin-top:10px">提交后业主与物业的消息中心会立即出现新订单提醒</p></div>';
   }
 
   /* ----- 收藏 / 个人中心 ----- */
+  function submitQuoteHTML(spot, draft) {
+    var rate = spot ? spot.price : 0;
+    var quote = B.quote({ price: rate }, draft.start, draft.end);
+    return '<div class="price-row"><span>停车单价</span><span>¥' + money(rate) + ' / 小时</span></div>' +
+      '<div class="price-row"><span>停车时长</span><span>' + (quote.hours > 0 ? durationText(quote.hours) : '请选择有效时段') + '</span></div>' +
+      '<div class="price-row total"><span>订单金额</span><b>¥' + money(quote.amount) + '</b></div>' +
+      '<div class="divider"></div>' +
+      '<div class="split-bar"><i style="width:70%;background:#2878F0"></i><i style="width:10%;background:#18A97A"></i><i style="width:20%;background:#E89A20"></i></div>' +
+      '<div class="split-legend"><span>业主 70%<b>¥' + money(quote.sp.owner) + '</b></span>' +
+      '<span style="text-align:center">物业 10%<b>¥' + money(quote.sp.property) + '</b></span>' +
+      '<span style="text-align:right">平台 20%<b>¥' + money(quote.sp.platform) + '</b></span></div>';
+  }
+
+  function updateSubmitQuote() {
+    var draft = ui.submitDraft, spot = getSpot(draft.spotId);
+    document.getElementById('submit-quote').innerHTML = submitQuoteHTML(spot, draft);
+    document.getElementById('submit-feedback').innerHTML = bookingFeedback(spot, draft);
+  }
+
   function renderFavorites() {
     var arr = state.spots.filter(function (s) { return state.favorites.indexOf(s.id) >= 0; });
     return '<div class="page"><div class="card-title" style="margin-bottom:12px">我的收藏 <span class="sub">' + arr.length + ' 个</span></div>' +
@@ -872,12 +864,6 @@
     var d = ui.draft;
     var areas = ['普通住宅区', '商业区周边', '核心商圈', '夜间共享'];
     var types = ['地下车库', '地上停车场', '地面车位', '临时停车场'];
-    var opts = timeOptions().map(function (t) {
-      return '<option value="' + t + '"' + (t === d.start ? ' selected' : '') + '>' + t + '</option>';
-    }).join('');
-    var optsEnd = timeOptions().map(function (t) {
-      return '<option value="' + t + '"' + (t === d.end ? ' selected' : '') + '>' + t + '</option>';
-    }).join('');
     var days = ['日', '一', '二', '三', '四', '五', '六'];
     var rec = d.price ? smartPrice({ price: Number(d.price), id: '__new', occupancy: 0.6 }) : null;
     return '<div class="page">' +
@@ -906,9 +892,8 @@
       days.map(function (day, i) {
         return '<button class="time-cell ' + (d.days.indexOf(i) >= 0 ? 'on' : '') + '" style="min-width:40px" data-act="day" data-d="' + i + '">周' + day + '</button>';
       }).join('') + '</div></div>' +
-      '<div class="field"><label>每日共享时段</label><div class="row gap12">' +
-      '<div class="grow"><select class="select" data-field="dstart">' + opts + '</select></div><span style="padding-top:12px">至</span>' +
-      '<div class="grow"><select class="select" data-field="dend">' + optsEnd + '</select></div></div></div>' +
+      '<div class="row gap12 time-input-row">' + timeInput('共享开始时间', 'dstart', d.start) +
+      timeInput('共享结束时间', 'dend', d.end, true) + '</div>' +
       '<div class="field"><label>共享备注（选填）</label><input class="input" data-field="dtemp" value="' + esc(d.tempSlot) + '" placeholder="例如：工作日请从北门进入"></div>' +
       '<div class="notice">' + icon('info') + '<span>预约可用性按重复出租日与每日共享时段判断。备注只用于展示。</span></div></div>' +
 
@@ -1449,19 +1434,25 @@
   }
 
   document.addEventListener('input', function (e) {
-    var f = e.target.getAttribute('data-field');
+    var input = window.SSTimeFields.synchronize(e.target);
+    var f = input.getAttribute('data-field');
     if (!f) return;
+    var value = input.type === 'time' ? window.SSTimeFields.read(input) : input.value;
     if (f === 'searchText') { state.searchText = e.target.value; refreshResults(); return; }
-    if (f === 'bs') { ui.booking.start = e.target.value; updateBooking(); return; }
-    if (f === 'be') { ui.booking.end = e.target.value; updateBooking(); return; }
-    if (ui.submitDraft) {
-      var smap = { scontact: 'contact', sphone: 'phone', splate: 'plate', snote: 'note' };
-      if (smap[f]) { ui.submitDraft[smap[f]] = e.target.value; return; }
+    if (f === 'bs') { ui.booking.start = value; updateBooking(); return; }
+    if (f === 'be') { ui.booking.end = value; updateBooking(); return; }
+    if (ui.page === 'submit' && ui.submitDraft) {
+      var smap = { scontact: 'contact', sphone: 'phone', splate: 'plate', snote: 'note', sstart: 'start', send: 'end' };
+      if (smap[f]) {
+        ui.submitDraft[smap[f]] = value;
+        if (f === 'sstart' || f === 'send') updateSubmitQuote();
+        return;
+      }
     }
     if (ui.draft && f.indexOf('d') === 0) {
       ui.draft[{ dname: 'name', darea: 'area', daddress: 'address', dspotNo: 'spotNo', dprice: 'price',
         dtype: 'type', dsize: 'size', dentry: 'entry', drules: 'rules', ddistance: 'distance', dstart: 'start', dend: 'end',
-        dtemp: 'tempSlot' }[f]] = e.target.value;
+        dtemp: 'tempSlot' }[f]] = value;
       return;
     }
   });
@@ -1484,17 +1475,13 @@
       reader.readAsDataURL(file);
       return;
     }
-    if (ui.submitDraft) {
-      var smap2 = { sspot: 'spotId', sstart: 'start', send: 'end' };
-      if (smap2[f]) {
-        ui.submitDraft[smap2[f]] = e.target.value;
-        if (f === 'sspot') Object.assign(ui.submitDraft, defaultSlot(getSpot(e.target.value)));
-        render(false); return;
-      }
+    if (ui.submitDraft && f === 'sspot') {
+      ui.submitDraft.spotId = e.target.value;
+      Object.assign(ui.submitDraft, defaultSlot(getSpot(e.target.value)));
+      render(false);
     }
-    if (f === 'darea' || f === 'dtype' || f === 'dstart' || f === 'dend') {
-      ui.draft[{ darea: 'area', dtype: 'type', dstart: 'start', dend: 'end' }[f]] = e.target.value;
-      return;
+    if (f === 'darea' || f === 'dtype') {
+      ui.draft[f === 'darea' ? 'area' : 'type'] = e.target.value;
     }
   });
 
@@ -1549,7 +1536,7 @@
     var distance = Number(d.distance);
     if (!Number.isInteger(distance) || distance < 1 || distance > 5000) { toast('请输入 1 到 5000 米的步行距离'); return; }
     if (!d.days.length) { toast('请至少选择一个共享日'); return; }
-    if (timeToMin(d.end) <= timeToMin(d.start)) { toast('结束时间需要晚于开始时间'); return; }
+    if (!(timeToMin(d.end) > timeToMin(d.start))) { toast('请选择有效的共享时间，结束需晚于开始'); return; }
     var previous = ui.editingId ? getSpot(ui.editingId) : null;
     if (state.role !== 'owner' || (ui.editingId && (!previous || !canManageSpot(previous)))) {
       toast('该车位无法编辑'); return;
@@ -1602,8 +1589,7 @@
   if (publicSpot) {
     var requestedSlot = { date: params.get('date') || '', start: params.get('start'), end: params.get('end') };
     var usableDate = Array.from({ length: 7 }, function (_, offset) { return D.dateStr(offset); }).includes(requestedSlot.date);
-    var options = timeOptions(15);
-    var hasRequestedSlot = usableDate && options.includes(requestedSlot.start) && options.includes(requestedSlot.end);
+    var hasRequestedSlot = usableDate && B.minutes(requestedSlot.start) < B.minutes(requestedSlot.end);
     state.role = 'driver';
     try { sessionStorage.setItem('ss-demo-role', 'driver'); } catch (error) {}
     initBooking(publicSpot.id, hasRequestedSlot ? requestedSlot : null);
