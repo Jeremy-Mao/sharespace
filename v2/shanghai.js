@@ -14,7 +14,6 @@
   var selection = document.getElementById('map-selection');
   var referenceButton = document.getElementById('update-reference');
   var filterNote = document.getElementById('filter-note');
-  var basemapButton = document.getElementById('switch-basemap');
   var destinationForm = document.getElementById('destination-form');
   var destinationInput = destinationForm.elements.place;
   var destinationRadius = destinationForm.elements.radius;
@@ -304,7 +303,6 @@
     resetMapArea('', providers.shanghai, '上海地图中心');
     if (map) map.showCity();
   });
-  basemapButton.addEventListener('click', function () { if (map && map.toggleBasemap) map.toggleBasemap(); });
   referenceButton.addEventListener('click', function () {
     if (!map || !map.referencePoint) return;
     destination = null;
@@ -339,7 +337,6 @@
   }, catalog.records).then(function (provider) {
     map = provider;
     if (map) map.onZoom(renderMarkers);
-    basemapButton.hidden = !map || !map.toggleBasemap;
     referenceButton.disabled = !map || !map.referencePoint;
     render();
     focusDestination();
