@@ -285,9 +285,12 @@
     render();
   });
   destinationForm.addEventListener('submit', function (event) { event.preventDefault(); findDestination(); });
-  document.getElementById('destination-example').addEventListener('click', function () {
+  var destinationExample = document.getElementById('destination-example');
+  destinationExample.addEventListener('click', function () {
     destinationInput.value = '源深体育中心'; findDestination();
   });
+  destinationForm.querySelector('button[type=submit]').disabled = false;
+  destinationExample.disabled = false;
   destinationRadius.addEventListener('change', function () {
     if (!destination) return;
     fields.radius.value = destinationRadius.value;
