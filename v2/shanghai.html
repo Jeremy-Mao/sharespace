@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f0f5fd">
   <title>上海停车地图 · ShareSpace</title>
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="shanghai.css?v=osm8">
+  <link rel="stylesheet" href="shanghai.css?v=city10">
 </head>
 <body>
   <header class="site-header">
@@ -45,7 +45,6 @@
 
     <form id="filters" class="filters" role="search" aria-label="筛选停车场">
       <label class="search">搜索停车场<input name="query" type="search" placeholder="名称或地址"></label>
-      <label>行政区<select name="district" id="district-filter"><option value="">全部收录地区</option></select></label>
       <label>首小时价格上限（元）<input name="price" type="number" min="0" step="0.5" placeholder="不限"></label>
       <label>直线距离<select name="radius"><option value="">不限</option><option value="1000">1 公里内</option>
         <option value="3000">3 公里内</option><option value="5000">5 公里内</option><option value="10000">10 公里内</option></select></label>
@@ -66,9 +65,8 @@
     <div class="workspace">
       <section class="map-panel" aria-label="上海底图与停车场价格标记">
         <div class="map-toolbar">
-          <button id="show-xuhui" class="button secondary" type="button">徐汇区</button>
           <button id="show-shanghai" class="button secondary" type="button">全上海</button>
-          <button id="update-reference" class="button secondary" type="button">以地图中心算距离</button>
+          <button id="update-reference" class="button secondary" type="button">搜索当前地图区域</button>
           <button id="retry-basemap" class="button secondary" type="button" hidden>重试底图</button>
         </div>
         <div id="map" aria-label="可拖动及缩放的上海街道地图"></div>
@@ -79,7 +77,7 @@
 
       <section class="results" id="results" aria-labelledby="results-heading">
         <div class="results-head">
-          <h2 id="results-heading">停车场</h2>
+          <h2 id="results-heading">上海商场停车场</h2>
           <p id="result-count" role="status"></p>
         </div>
         <div id="lot-list"></div>
@@ -95,13 +93,13 @@
   <script src="data.js"></script>
   <script src="catalog/xuhui.js?v=maps3"></script>
   <script src="catalog/xuhui-coordinates.js"></script>
-  <script src="catalog/shanghai-malls.js?v=malls4"></script>
-  <script src="catalog/shanghai-mall-coordinates.js?v=malls4"></script>
+  <script src="catalog/shanghai-malls.js?v=city10"></script>
+  <script src="catalog/shanghai-mall-coordinates.js?v=city10"></script>
   <script src="parking-catalog.js"></script>
   <script src="destination-search.js"></script>
   <script src="time-fields.js"></script>
   <script src="booking.js"></script>
-  <script src="map-providers.js?v=osm9"></script>
-  <script src="shanghai.js?v=osm8"></script>
+  <script src="map-providers.js?v=city10"></script>
+  <script src="shanghai.js?v=city10"></script>
 </body>
 </html>

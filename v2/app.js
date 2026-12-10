@@ -315,7 +315,7 @@
   /* ----- 首页 ----- */
   function renderHome() {
     return '<div class="page tight">' +
-      '<iframe class="destination-map-frame" src="shanghai.html?embed=1&amp;v=osm9" title="上海停车地图与目的地搜索"></iframe>' +
+      '<iframe class="destination-map-frame" src="shanghai.html?embed=1&amp;v=city10" title="上海停车地图与目的地搜索"></iframe>' +
       '<button class="home-cta" data-act="go" data-page="submit"><span class="ico">' + icon('doc', 18) + '</span>' +
       '<span class="grow"><b>客户提交订单</b><span>使用课堂样例演示一笔预约</span></span></button>' +
       '<button class="home-cta assistant-cta" data-act="go" data-page="assistant"><span class="ico">' + icon('sparkle', 18) + '</span>' +

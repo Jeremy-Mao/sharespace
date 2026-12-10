@@ -160,5 +160,145 @@ Object.assign(window.SSParkingCoordinates ??= {}, {
     "crs": "WGS84",
     "precision": "商场参考点",
     "url": "https://www.openstreetmap.org/way/520214805"
+  },
+  "310101-public-k11": {
+    "lat": 31.2256468,
+    "lng": 121.469023,
+    "crs": "WGS84",
+    "precision": "商场参考点",
+    "url": "https://www.openstreetmap.org/way/48872919"
+  },
+  "310101-public-peoples-square-raffles": {
+    "lat": 31.2341348,
+    "lng": 121.4721539,
+    "crs": "WGS84",
+    "precision": "商场参考点",
+    "url": "https://www.openstreetmap.org/node/5650554236"
+  },
+  "310101-public-sml-center": {
+    "lat": 31.2080279,
+    "lng": 121.4646628,
+    "crs": "WGS84",
+    "precision": "商场参考点",
+    "url": "https://www.openstreetmap.org/way/293398949"
+  },
+  "310101-public-xintiandi-style": {
+    "lat": 31.2194213,
+    "lng": 121.4706413,
+    "crs": "WGS84",
+    "precision": "商场参考点",
+    "url": "https://www.openstreetmap.org/way/257423522"
+  },
+  "310104-public-iapm": {
+    "lat": 31.217561,
+    "lng": 121.453527,
+    "crs": "WGS84",
+    "precision": "商场参考点",
+    "url": "https://www.openstreetmap.org/way/1309284220"
+  },
+  "310105-public-archwalk": {
+    "lat": 31.2107981,
+    "lng": 121.3981066,
+    "crs": "WGS84",
+    "precision": "商场参考点",
+    "url": "https://www.openstreetmap.org/way/705027810"
+  },
+  "310105-public-parkson-newcore": {
+    "lat": 31.2124452,
+    "lng": 121.3988123,
+    "crs": "WGS84",
+    "precision": "商场参考点",
+    "url": "https://www.openstreetmap.org/way/705052564"
+  },
+  "310105-public-changning-raffles": {
+    "lat": 31.2185697,
+    "lng": 121.4105459,
+    "crs": "WGS84",
+    "precision": "商场参考点",
+    "url": "https://www.openstreetmap.org/way/765274908"
+  },
+  "310106-public-crystal-galleria": {
+    "lat": 31.2273175,
+    "lng": 121.4419712,
+    "crs": "WGS84",
+    "precision": "商场参考点",
+    "url": "https://www.openstreetmap.org/way/429061127"
+  },
+  "310106-public-daning-plaza": {
+    "lat": 31.2759443,
+    "lng": 121.447695,
+    "crs": "WGS84",
+    "precision": "商场参考点",
+    "url": "https://www.openstreetmap.org/way/51051546"
+  },
+  "310112-public-bailian-nanfang": {
+    "lat": 31.1336562,
+    "lng": 121.3959443,
+    "crs": "WGS84",
+    "precision": "商场参考点",
+    "url": "https://www.openstreetmap.org/way/192032738"
+  },
+  "310112-public-qibao-link": {
+    "lat": 31.1564992,
+    "lng": 121.3457458,
+    "crs": "WGS84",
+    "precision": "商场参考点",
+    "url": "https://www.openstreetmap.org/way/306984719"
+  },
+  "310112-public-shanghai-mixc": {
+    "lat": 31.1721274,
+    "lng": 121.3646776,
+    "crs": "WGS84",
+    "precision": "商场参考点",
+    "url": "https://www.openstreetmap.org/node/7150947670"
+  },
+  "310112-public-maqiao-wanda": {
+    "lat": 31.0248728,
+    "lng": 121.3686447,
+    "crs": "WGS84",
+    "precision": "商场参考点",
+    "url": "https://www.openstreetmap.org/way/1049190568"
+  },
+  "310115-public-changtai-plaza": {
+    "lat": 31.2082371,
+    "lng": 121.5977943,
+    "crs": "WGS84",
+    "precision": "商场参考点",
+    "url": "https://www.openstreetmap.org/way/587851993"
+  },
+  "310115-public-jinqiao-international": {
+    "lat": 31.2569749,
+    "lng": 121.5733836,
+    "crs": "WGS84",
+    "precision": "商场参考点",
+    "url": "https://www.openstreetmap.org/way/275404546"
+  },
+  "310115-public-zhoupu-wanda": {
+    "lat": 31.11676,
+    "lng": 121.5652981,
+    "crs": "WGS84",
+    "precision": "商场参考点",
+    "url": "https://www.openstreetmap.org/way/1268084307"
+  },
+  "310114-public-nanxiang-incity": {
+    "lat": 31.3067081,
+    "lng": 121.3014839,
+    "crs": "WGS84",
+    "precision": "商场参考点",
+    "url": "https://www.openstreetmap.org/way/771398041"
+  },
+  "310118-public-sky-vanke": {
+    "lat": 31.1787348,
+    "lng": 121.2482181,
+    "crs": "WGS84",
+    "precision": "商场参考点",
+    "url": "https://www.openstreetmap.org/way/1377939840"
+  },
+  "310118-public-panlong-tiandi": {
+    "lat": 31.1911991,
+    "lng": 121.2704735,
+    "crs": "WGS84",
+    "precision": "商场参考点",
+    "url": "https://www.openstreetmap.org/way/1244930932"
   }
 });

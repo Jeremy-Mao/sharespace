@@ -1,13 +1,8 @@
 (function (global) {
   'use strict';
-  var xuhui = { lat: 31.1746, lng: 121.4309 };
-  var shanghai = { lat: 31.224, lng: 121.53 };
+  var shanghai = { lat: 31.224, lng: 121.46 };
+  var overviewZoom = 10;
   var streetZoom = 14;
-
-  function districtZoom(container) {
-    if (new URLSearchParams(global.location.search).get('embed') === '1') return streetZoom;
-    return container.clientWidth < 560 ? 12 : 13;
-  }
 
   function markerGroups(records, zoom) {
     var located = records.filter(function (record) { return record.coordinate && record.coordinate.crs === 'WGS84'; });
@@ -15,7 +10,6 @@
     var cells = new Map();
     var world = 256 * Math.pow(2, zoom);
     located.forEach(function (record) {
-      if (record.category !== 'mall') return;
       var coordinate = record.coordinate;
       var sin = Math.sin(coordinate.lat * Math.PI / 180);
       var x = world * (coordinate.lng / 360 + 0.5);
@@ -30,7 +24,8 @@
   function markerLabel(group) {
     var record = group[0];
     if (group.length === 1) return { text: priceLabel(record), title: record.name + ' ' + priceLabel(record), cluster: false };
-    return { text: group.length + ' 家商场', title: group.length + ' 家商场，点击放大', cluster: true };
+    var count = group.length + (group.every(function (entry) { return entry.category === 'mall'; }) ? ' 家商场' : ' 处停车场');
+    return { text: count, title: count + '，点击放大', cluster: true };
   }
 
   function markerClass(record, label) {
@@ -117,12 +112,12 @@
     var L = global.L;
     if (!L) throw new Error('Leaflet did not load');
     var map = L.map(container, { crs: L.CRS.EPSG3857, minZoom: 8, maxZoom: 19, scrollWheelZoom: false })
-      .setView(xuhui, districtZoom(container));
+      .setView(shanghai, overviewZoom);
     L.control.scale({ imperial: false }).addTo(map);
     var retryBasemap = addBasemap(L, map, status);
     var layer = L.layerGroup().addTo(map);
     var markers = new Map();
-    var destinationMarker = L.circleMarker(xuhui, {
+    var destinationMarker = L.circleMarker(shanghai, {
       radius: 8, weight: 3, color: '#fff', fillColor: '#ad3e1a', fillOpacity: 1, interactive: false
     });
 
@@ -147,7 +142,6 @@
           if (!label.cluster) markers.set(record.id, marker);
         });
       },
-      zoom: function () { return map.getZoom(); },
       onZoom: function (handler) { map.on('zoomend', handler); },
       highlight: function (id) {
         markers.forEach(function (marker, key) {
@@ -161,12 +155,11 @@
         map.setView(place.coordinate, streetZoom, { animate: false });
       },
       clearDestination: function () { destinationMarker.remove(); },
-      showDistrict: function () { map.setView(xuhui, districtZoom(container), { animate: false }); },
-      showCity: function () { map.setView(shanghai, 9, { animate: false }); },
+      showCity: function () { map.setView(shanghai, overviewZoom, { animate: false }); },
       referencePoint: function () { return map.getCenter(); },
       retryBasemap: retryBasemap
     };
   }
 
-  global.SSMapProviders = { open: open, xuhui: xuhui, shanghai: shanghai, streetZoom: streetZoom };
+  global.SSMapProviders = { open: open, shanghai: shanghai };
 })(window);

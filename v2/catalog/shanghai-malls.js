@@ -174,6 +174,58 @@
           "富荟",
           "富荟广场"
         ]
+      },
+      {
+        "id": "310115-public-changtai-plaza",
+        "kind": "publicParking",
+        "category": "mall",
+        "name": "长泰广场停车场",
+        "address": "金科路2889弄",
+        "hourlyCny": 5,
+        "rateNote": "到访记录所列商业停车参考价，实收以现场公示为准。",
+        "source": {
+          "name": "去哪儿 · 长泰广场到访记录",
+          "url": "https://travelnews.qunar.com/ugc/shanghai-changtai-plaza-1hour-parking",
+          "published": "2026-02-08"
+        },
+        "aliases": [
+          "长泰广场",
+          "张江长泰广场"
+        ]
+      },
+      {
+        "id": "310115-public-jinqiao-international",
+        "kind": "publicParking",
+        "category": "mall",
+        "name": "金桥国际商业广场停车场",
+        "address": "张杨路3611号",
+        "hourlyCny": null,
+        "rateNote": "公开资料可核实B1至B2停车库，临停收费口径未能核实。",
+        "source": {
+          "name": "上海本地宝 · 金桥国际停车库",
+          "url": "https://sh.bendibao.com/wangdian/dian/4883838.shtm"
+        },
+        "aliases": [
+          "金桥国际商业广场",
+          "金桥国际"
+        ]
+      },
+      {
+        "id": "310115-public-zhoupu-wanda",
+        "kind": "publicParking",
+        "category": "mall",
+        "name": "周浦万达广场停车场",
+        "address": "年家浜路437号",
+        "hourlyCny": null,
+        "rateNote": "已核对商场与停车信息，当前临停收费未核实。",
+        "source": {
+          "name": "去哪儿 · 周浦万达商场资料",
+          "url": "https://touch.travel.qunar.com/poi/3538038"
+        },
+        "aliases": [
+          "周浦万达广场",
+          "周浦万达"
+        ]
       }
     ]
   },
@@ -237,6 +289,42 @@
         "aliases": [
           "静安嘉里中心",
           "嘉里中心"
+        ]
+      },
+      {
+        "id": "310106-public-crystal-galleria",
+        "kind": "publicParking",
+        "category": "mall",
+        "name": "晶品购物中心停车场",
+        "address": "愚园路68号",
+        "hourlyCny": 15,
+        "rateNote": "2023 年参考价，每日最高120元，实际收费以现场为准。",
+        "source": {
+          "name": "City News Service · 上海商场停车指南",
+          "url": "https://www.citynewsservice.cn/articles/cns/shanghai-living/where-to-find-free-and-discounted-parking-in-shanghai-gno58gom",
+          "published": "2023-03-09"
+        },
+        "aliases": [
+          "晶品购物中心",
+          "晶品"
+        ]
+      },
+      {
+        "id": "310106-public-daning-plaza",
+        "kind": "publicParking",
+        "category": "mall",
+        "name": "大宁国际商业广场停车场",
+        "address": "共和新路1878–2008号",
+        "hourlyCny": 15,
+        "rateNote": "招募说明书记录截至2025年第四季度的公开参考价，实收以现场公示为准。",
+        "source": {
+          "name": "光大安石商业不动产基金 · 招募说明书表62",
+          "url": "https://pdf.dfcfw.com/pdf/H2_AN202602061819799778_1.pdf#page=159",
+          "published": "2026-02 披露"
+        },
+        "aliases": [
+          "大宁国际商业广场",
+          "大宁国际"
         ]
       }
     ]
@@ -319,6 +407,26 @@
         "aliases": [
           "漕河泾印象城"
         ]
+      },
+      {
+        "id": "310104-public-iapm",
+        "kind": "publicParking",
+        "category": "mall",
+        "name": "环贸iapm商场停车场",
+        "address": "淮海中路999号",
+        "hourlyCny": null,
+        "firstHourCny": 15,
+        "rateNote": "2023 年参考计费为首小时15元，之后每半小时10元，8至24小时按155元计。实际收费以现场为准。",
+        "source": {
+          "name": "City News Service · 上海商场停车指南",
+          "url": "https://www.citynewsservice.cn/articles/cns/shanghai-living/where-to-find-free-and-discounted-parking-in-shanghai-gno58gom",
+          "published": "2023-03-09"
+        },
+        "aliases": [
+          "环贸iapm商场",
+          "环贸",
+          "iapm"
+        ]
       }
     ]
   },
@@ -345,6 +453,61 @@
         "aliases": [
           "龙之梦",
           "中山公园龙之梦"
+        ]
+      },
+      {
+        "id": "310105-public-archwalk",
+        "kind": "publicParking",
+        "category": "mall",
+        "name": "金虹桥商场停车场",
+        "address": "茅台路179号",
+        "hourlyCny": 10,
+        "rateNote": "历史参考价，实收以现场公示为准。",
+        "source": {
+          "name": "City News Service · 上海商场停车指南",
+          "url": "https://www.citynewsservice.cn/articles/cns/shanghai-living/where-to-find-free-and-discounted-parking-in-shanghai-gno58gom",
+          "published": "2023-03-09"
+        },
+        "aliases": [
+          "金虹桥商场",
+          "金虹桥",
+          "Archwalk"
+        ]
+      },
+      {
+        "id": "310105-public-parkson-newcore",
+        "kind": "publicParking",
+        "category": "mall",
+        "name": "百盛优客城市广场停车场",
+        "address": "天山路789–889号",
+        "hourlyCny": 7,
+        "rateNote": "2023 年参考价，每日最高56元，实际收费以现场为准。",
+        "source": {
+          "name": "City News Service · 上海商场停车指南",
+          "url": "https://www.citynewsservice.cn/articles/cns/shanghai-living/where-to-find-free-and-discounted-parking-in-shanghai-gno58gom",
+          "published": "2023-03-09"
+        },
+        "aliases": [
+          "百盛优客城市广场",
+          "百盛优客"
+        ]
+      },
+      {
+        "id": "310105-public-changning-raffles",
+        "kind": "publicParking",
+        "category": "mall",
+        "name": "长宁来福士广场停车场",
+        "address": "长宁路1139号",
+        "hourlyCny": 12,
+        "rateNote": "2025 年停车资料列出的普通车位时租参考，优惠期限及现价以现场为准。",
+        "source": {
+          "name": "必屋客 · 长宁来福士停车资料",
+          "url": "https://www.biwuke.com/042/kefu.html",
+          "published": "2025-08-22"
+        },
+        "aliases": [
+          "长宁来福士广场",
+          "长宁来福士"
         ]
       }
     ]
@@ -475,6 +638,239 @@
         "aliases": [
           "BFC",
           "外滩金融中心"
+        ]
+      },
+      {
+        "id": "310101-public-k11",
+        "kind": "publicParking",
+        "category": "mall",
+        "name": "上海K11购物艺术中心停车场",
+        "address": "淮海中路300号",
+        "hourlyCny": 15,
+        "rateNote": "历史参考价，实收以现场公示为准。",
+        "source": {
+          "name": "赢商网 · 上海商场停车费调查",
+          "url": "https://m.winshang.com/news714259.html",
+          "published": "2023-06-28"
+        },
+        "aliases": [
+          "上海K11购物艺术中心",
+          "上海K11",
+          "K11"
+        ]
+      },
+      {
+        "id": "310101-public-peoples-square-raffles",
+        "kind": "publicParking",
+        "category": "mall",
+        "name": "人民广场来福士停车场",
+        "address": "西藏中路268号",
+        "hourlyCny": 20,
+        "rateNote": "报道所载历史价，单日最多按8小时计费。现价以现场公示为准。",
+        "source": {
+          "name": "City News Service · 上海商场停车指南",
+          "url": "https://www.citynewsservice.cn/articles/cns/shanghai-living/where-to-find-free-and-discounted-parking-in-shanghai-gno58gom",
+          "published": "2023-03-09"
+        },
+        "aliases": [
+          "人民广场来福士",
+          "人民广场来福士广场",
+          "来福士人民广场店"
+        ]
+      },
+      {
+        "id": "310101-public-sml-center",
+        "kind": "publicParking",
+        "category": "mall",
+        "name": "打浦桥日月光中心停车场",
+        "address": "徐家汇路618号",
+        "hourlyCny": 15,
+        "rateNote": "历史参考价，实收以现场公示为准。",
+        "source": {
+          "name": "City News Service · 上海商场停车指南",
+          "url": "https://www.citynewsservice.cn/articles/cns/shanghai-living/where-to-find-free-and-discounted-parking-in-shanghai-gno58gom",
+          "published": "2023-03-09"
+        },
+        "aliases": [
+          "打浦桥日月光中心",
+          "日月光中心",
+          "打浦桥日月光"
+        ]
+      },
+      {
+        "id": "310101-public-xintiandi-style",
+        "kind": "publicParking",
+        "category": "mall",
+        "name": "新天地时尚停车场",
+        "address": "马当路245号",
+        "hourlyCny": 20,
+        "rateNote": "2023 年指南列出新天地商圈停车参考价并包含新天地时尚。当前细则以对应车库为准。",
+        "source": {
+          "name": "City News Service · 上海商场停车指南",
+          "url": "https://www.citynewsservice.cn/articles/cns/shanghai-living/where-to-find-free-and-discounted-parking-in-shanghai-gno58gom",
+          "published": "2023-03-09"
+        },
+        "aliases": [
+          "新天地时尚",
+          "新天地时尚购物中心"
+        ]
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "city": "上海市",
+    "district": {
+      "code": "310112",
+      "name": "闵行区"
+    },
+    "records": [
+      {
+        "id": "310112-public-bailian-nanfang",
+        "kind": "publicParking",
+        "category": "mall",
+        "name": "百联南方购物中心停车场",
+        "address": "沪闵路7388号",
+        "hourlyCny": 8,
+        "rateNote": "清单记录15分钟内离场免费，日封顶64元。实收以现场公示为准。",
+        "source": {
+          "name": "上海本地宝 · 闵行商场停车收费清单",
+          "url": "https://sh.bendibao.com/youhui/2026825/308692.shtm",
+          "published": "2026-08-25"
+        },
+        "aliases": [
+          "百联南方购物中心",
+          "百联南方"
+        ]
+      },
+      {
+        "id": "310112-public-qibao-link",
+        "kind": "publicParking",
+        "category": "mall",
+        "name": "七宝领展广场停车场",
+        "address": "漕宝路3366号",
+        "hourlyCny": 8,
+        "rateNote": "清单记录15分钟内离场免费，日封顶64元。实收以现场公示为准。",
+        "source": {
+          "name": "上海本地宝 · 闵行商场停车收费清单",
+          "url": "https://sh.bendibao.com/youhui/2026825/308692.shtm",
+          "published": "2026-08-25"
+        },
+        "aliases": [
+          "七宝领展广场",
+          "七宝领展"
+        ]
+      },
+      {
+        "id": "310112-public-shanghai-mixc",
+        "kind": "publicParking",
+        "category": "mall",
+        "name": "上海万象城停车场",
+        "address": "吴中路1599号",
+        "hourlyCny": 8,
+        "rateNote": "清单记录15分钟内离场免费，首小时后每半小时4元，24小时内最高64元。实收以现场公示为准。",
+        "source": {
+          "name": "上海本地宝 · 闵行商场停车收费清单",
+          "url": "https://sh.bendibao.com/youhui/2026825/308692.shtm",
+          "published": "2026-08-25"
+        },
+        "aliases": [
+          "上海万象城",
+          "万象城",
+          "MixC"
+        ]
+      },
+      {
+        "id": "310112-public-maqiao-wanda",
+        "kind": "publicParking",
+        "category": "mall",
+        "name": "上海马桥万达广场停车场",
+        "address": "富岩路121号",
+        "hourlyCny": 6,
+        "rateNote": "清单记录30分钟内离场免费，之后按半小时阶梯计费，单日最高48元。实收以现场公示为准。",
+        "source": {
+          "name": "上海本地宝 · 闵行商场停车收费清单",
+          "url": "https://sh.bendibao.com/youhui/2026825/308692.shtm",
+          "published": "2026-08-25"
+        },
+        "aliases": [
+          "上海马桥万达广场",
+          "马桥万达"
+        ]
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "city": "上海市",
+    "district": {
+      "code": "310114",
+      "name": "嘉定区"
+    },
+    "records": [
+      {
+        "id": "310114-public-nanxiang-incity",
+        "kind": "publicParking",
+        "category": "mall",
+        "name": "南翔印象城MEGA停车场",
+        "address": "陈翔公路2299号",
+        "hourlyCny": null,
+        "rateNote": "运营方资料可核实停车设施。公开收费说法不一致，实收以现场为准。",
+        "source": {
+          "name": "印力 · 可持续发展白皮书",
+          "url": "https://www.scpgroup.com.cn/uploads/2023-04-22/vckdlbWurNnh06zwc5CODwYivwJZGxPq3.pdf#page=47",
+          "published": "2023"
+        },
+        "aliases": [
+          "南翔印象城MEGA",
+          "南翔印象城"
+        ]
+      }
+    ]
+  },
+  {
+    "schemaVersion": 1,
+    "city": "上海市",
+    "district": {
+      "code": "310118",
+      "name": "青浦区"
+    },
+    "records": [
+      {
+        "id": "310118-public-sky-vanke",
+        "kind": "publicParking",
+        "category": "mall",
+        "name": "天空万科广场停车场",
+        "address": "崧泽大道2229弄66号",
+        "hourlyCny": 7,
+        "rateNote": "历史参考价，实收以现场公示为准。",
+        "source": {
+          "name": "赢商网 · 上海商场停车费调查",
+          "url": "https://m.winshang.com/news714259.html",
+          "published": "2023-06-28"
+        },
+        "aliases": [
+          "天空万科广场",
+          "上海天空万科广场",
+          "天空万科"
+        ]
+      },
+      {
+        "id": "310118-public-panlong-tiandi",
+        "kind": "publicParking",
+        "category": "mall",
+        "name": "蟠龙天地停车场",
+        "address": "蟠鼎路123弄8号",
+        "hourlyCny": 8,
+        "rateNote": "青浦区停车指南列有P1、P2、P3和P5，24小时内最高64元。实收以现场公示为准。",
+        "source": {
+          "name": "青浦区建管委 · 青浦停车指南",
+          "url": "https://www.shqp.gov.cn/cons/ywdt/20260430/1370504.html",
+          "published": "2026-04-24"
+        },
+        "aliases": [
+          "蟠龙天地",
+          "蟠龙新天地"
         ]
       }
     ]

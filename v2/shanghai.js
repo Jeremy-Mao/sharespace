@@ -25,11 +25,10 @@
   var params = new URLSearchParams(window.location.search);
   var embedded = params.get('embed') === '1';
   document.body.classList.toggle('embedded', embedded);
-  var reference = providers.xuhui;
-  var referenceLabel = '徐汇地图初始中心';
+  var reference = providers.shanghai;
+  var referenceLabel = '上海地图中心';
   var selectedId = null;
   var map = null;
-  var requestedArea = null;
   var results = [];
 
   function escape(text) {
@@ -67,14 +66,13 @@
 
   function filterResults(slot, orders, now) {
     var query = fields.query.value.trim().toLowerCase();
-    var district = fields.district.value;
     var price = fields.price.value === '' ? Infinity : fields.price.valueAsNumber;
-    var radius = Number(fields.radius.value);
-    var filterByTime = slot.date && slot.start && slot.end && booking.minutes(slot.start) < booking.minutes(slot.end);
+    var radius = Number(fields.radius.value || (destination ? destinationRadius.value : 0));
+    var filterByTime = destination && slot.date && slot.start && slot.end && booking.minutes(slot.start) < booking.minutes(slot.end);
     var sort = fields.sort.value;
     return catalog.records.filter(function (record) {
-      return (!query || (record.name + record.district.name + record.address).toLowerCase().includes(query)) &&
-        (!district || district === record.district.code) &&
+      return (destination || record.category === 'mall') &&
+        (!query || (record.name + record.district.name + record.address + (record.aliases || []).join('')).toLowerCase().includes(query)) &&
         (price === Infinity || Number.isFinite(catalog.comparisonPrice(record)) && catalog.comparisonPrice(record) <= price);
     }).map(function (record) {
       var distance = catalog.distanceMeters(reference, record.coordinate);
@@ -177,9 +175,9 @@
     if (!map) return;
     map.setRecords(results.map(function (item) { return item.record; }));
     map.highlight(selectedId);
-    mapDensity.textContent = map.zoom() < providers.streetZoom ?
-      '总览只显示商场。点击聚合图钉或放大，可查看小区和其他停车场。' :
-      '街区视图显示商场、小区和其他收录停车场。';
+    mapDensity.textContent = destination ?
+      '显示' + destination.name + '附近已收录的商场、小区和其他停车场。' :
+      '全上海商场总览。搜索目的地后可查附近的小区和其他停车场。';
   }
 
   function render() {
@@ -187,14 +185,15 @@
     var invalidTime = slot.start && slot.end && booking.minutes(slot.start) >= booking.minutes(slot.end);
     var dateUnknown = slot.date && !catalog.dateKind(slot.date);
     var complete = slot.date && slot.start && slot.end;
-    var status = invalidTime ? '结束时间须晚于开始时间。' :
+    var status = !destination ? '搜索目的地后可按共享时段筛选。' :
+      invalidTime ? '结束时间须晚于开始时间。' :
       dateUnknown ? '该日适用规则未确认。' :
       complete ? '仅显示符合公开共享时段的记录。' : '时段筛选仅适用于已收录共享规则的场库。';
     filterNote.textContent = '直线距离参考点为' + referenceLabel + '。' + status;
     results = filterResults(slot, orders, now);
     if (!results.some(function (item) { return item.record.id === selectedId; })) selectedId = null;
     var located = results.filter(function (item) { return item.record.coordinate; }).length;
-    document.getElementById('results-heading').textContent = destination ? destination.name + '附近的停车场' : '停车场';
+    document.getElementById('results-heading').textContent = destination ? destination.name + '附近的停车场' : '上海商场停车场';
     count.textContent = results.length + ' 条记录 · ' + located + ' 条有坐标' +
       (results.length === located ? '' : ' · ' + (results.length - located) + ' 条坐标未知');
     list.innerHTML = results.length ? results.map(function (item) { return recordCard(item, slot, orders, now); }).join('') :
@@ -220,8 +219,8 @@
     reference = place.coordinate;
     referenceLabel = place.name;
     selectedId = null;
-    fields.district.value = '';
     fields.query.value = '';
+    fields.radius.options[0].disabled = true;
     fields.radius.value = destinationRadius.value;
     fields.sort.value = 'distance';
     render();
@@ -263,13 +262,6 @@
     }
   }
 
-  var districts = new Map(catalog.districts.map(function (dataset) {
-    return [dataset.district.code, dataset.district.name];
-  }));
-  districts.forEach(function (name, code) {
-    fields.district.add(new Option(name, code));
-  });
-  if (districts.has('310104')) fields.district.value = '310104';
   fields.date.min = data.dateStr(0);
   fields.date.max = data.dateStr(6);
   form.addEventListener('input', function (event) {
@@ -284,38 +276,26 @@
     var button = event.target.closest('[data-select]');
     if (button) select(button.dataset.select, false);
   });
-  function resetMapArea(district, point, label) {
+  document.getElementById('show-shanghai').addEventListener('click', function () {
     destination = null;
     destinationInput.value = '';
     destinationMatches.replaceChildren();
     destinationMatches.hidden = true;
     destinationStatus.textContent = '可输入上海的公共场馆、商场或街道。';
-    reference = point;
-    referenceLabel = label;
+    reference = providers.shanghai;
+    referenceLabel = '上海地图中心';
     selectedId = null;
-    fields.district.value = district;
+    fields.query.value = '';
+    fields.radius.options[0].disabled = false;
     fields.radius.value = '';
     if (map) map.clearDestination();
     render();
-  }
-
-  document.getElementById('show-xuhui').addEventListener('click', function () {
-    requestedArea = 'district';
-    resetMapArea('310104', providers.xuhui, '徐汇地图中心');
-    if (map) map.showDistrict();
-  });
-  document.getElementById('show-shanghai').addEventListener('click', function () {
-    requestedArea = 'city';
-    resetMapArea('', providers.shanghai, '上海地图中心');
     if (map) map.showCity();
   });
   referenceButton.addEventListener('click', function () {
     if (!map || !map.referencePoint) return;
-    destination = null;
-    map.clearDestination();
-    reference = map.referencePoint();
-    referenceLabel = '所选地图中心';
-    render();
+    var center = map.referencePoint();
+    chooseDestination({ name: '所选地图区域', coordinate: center, source: '以当前地图中心搜索附近停车场' });
   });
   retryBasemapButton.addEventListener('click', function () {
     if (map) map.retryBasemap();
@@ -346,7 +326,6 @@
     retryBasemapButton.hidden = !canRetry;
   }).then(function (provider) {
     map = provider;
-    if (!destination && requestedArea === 'city') map.showCity();
     map.onZoom(renderMarkers);
     referenceButton.disabled = false;
     render();
