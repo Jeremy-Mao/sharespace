@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f0f5fd">
   <title>上海停车地图 · ShareSpace</title>
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="shanghai.css?v=street6">
+  <link rel="stylesheet" href="shanghai.css?v=osm8">
 </head>
 <body>
   <header class="site-header">
@@ -65,27 +65,16 @@
 
     <div class="workspace">
       <section class="map-panel" aria-label="上海底图与停车场价格标记">
-        <div class="map-modes" role="group" aria-label="地图视图">
-          <button id="parking-map-mode" class="button secondary" type="button" aria-pressed="true">停车价格地图</button>
-          <button id="street-map-mode" class="button secondary" type="button" aria-pressed="false">谷歌街道地图</button>
-        </div>
-        <div id="parking-map-tools" class="map-toolbar">
+        <div class="map-toolbar">
           <button id="show-xuhui" class="button secondary" type="button">徐汇区</button>
           <button id="show-shanghai" class="button secondary" type="button">全上海</button>
           <button id="update-reference" class="button secondary" type="button">以地图中心算距离</button>
+          <button id="retry-basemap" class="button secondary" type="button" hidden>重试底图</button>
         </div>
-        <div class="map-stage">
-          <div id="map" aria-label="可拖动及缩放的上海地图"></div>
-          <iframe id="street-map" hidden title="谷歌地图 · 上海市徐汇区"
-            data-src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d54608.00770641656!2d121.436!3d31.193!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x35b264c8bb827387%3A0xa0b2a0d2c81c750!2z5Lit5Zu95LiK5rW35biC5b6Q5rGH5Yy6!5e0!3m2!1szh-CN!2sus!4v1796877596774!5m2!1szh-CN!2sus"
-            referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-        </div>
-        <div id="parking-map-info">
-          <p id="map-density" class="map-density" aria-live="polite"></p>
-          <p class="map-status" id="map-status" role="status">正在加载底图。</p>
-          <p class="map-selection" id="map-selection" aria-live="polite" hidden></p>
-        </div>
-        <p id="street-map-info" class="map-status" hidden>徐汇区街道参考。点选停车场会回到价格地图。</p>
+        <div id="map" aria-label="可拖动及缩放的上海街道地图"></div>
+        <p id="map-density" class="map-density" aria-live="polite"></p>
+        <p class="map-status" id="map-status" role="status">正在加载上海街道底图。</p>
+        <p class="map-selection" id="map-selection" aria-live="polite" hidden></p>
       </section>
 
       <section class="results" id="results" aria-labelledby="results-heading">
@@ -112,7 +101,7 @@
   <script src="destination-search.js"></script>
   <script src="time-fields.js"></script>
   <script src="booking.js"></script>
-  <script src="map-providers.js?v=basemap5"></script>
-  <script src="shanghai.js?v=street6"></script>
+  <script src="map-providers.js?v=osm8"></script>
+  <script src="shanghai.js?v=osm8"></script>
 </body>
 </html>
