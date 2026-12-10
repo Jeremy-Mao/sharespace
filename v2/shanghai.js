@@ -12,6 +12,13 @@
   var mapStatus = document.getElementById('map-status');
   var mapDensity = document.getElementById('map-density');
   var selection = document.getElementById('map-selection');
+  var parkingModeButton = document.getElementById('parking-map-mode');
+  var streetModeButton = document.getElementById('street-map-mode');
+  var parkingMap = document.getElementById('map');
+  var streetMap = document.getElementById('street-map');
+  var parkingMapTools = document.getElementById('parking-map-tools');
+  var parkingMapInfo = document.getElementById('parking-map-info');
+  var streetMapInfo = document.getElementById('street-map-info');
   var referenceButton = document.getElementById('update-reference');
   var filterNote = document.getElementById('filter-note');
   var destinationForm = document.getElementById('destination-form');
@@ -20,7 +27,8 @@
   var destinationStatus = document.getElementById('destination-status');
   var destinationMatches = document.getElementById('destination-matches');
   var destination = null;
-  var embedded = new URLSearchParams(window.location.search).get('embed') === '1';
+  var params = new URLSearchParams(window.location.search);
+  var embedded = params.get('embed') === '1';
   document.body.classList.toggle('embedded', embedded);
   var reference = providers.xuhui;
   var referenceLabel = '徐汇地图初始中心';
@@ -153,6 +161,21 @@
       (record.coordinate ? rateLabel(record) + ' · ' + record.coordinate.precision : '坐标未知') : '';
   }
 
+  function showStreetMap(show) {
+    parkingModeButton.setAttribute('aria-pressed', String(!show));
+    streetModeButton.setAttribute('aria-pressed', String(show));
+    parkingMapTools.hidden = show;
+    parkingMapInfo.hidden = show;
+    parkingMap.inert = show;
+    streetMap.hidden = !show;
+    streetMapInfo.hidden = !show;
+    if (show && !streetMap.hasAttribute('src')) streetMap.src = streetMap.dataset.src;
+  }
+
+  parkingModeButton.addEventListener('click', function () { showStreetMap(false); });
+  streetModeButton.addEventListener('click', function () { showStreetMap(true); });
+  if (params.get('view') === 'street') showStreetMap(true);
+
   function select(id, viaMarker) {
     selectedId = id;
     highlight();
@@ -162,6 +185,7 @@
       var card = list.querySelector('[data-lot="' + CSS.escape(id) + '"]');
       if (card) card.scrollIntoView({ block: 'nearest' });
     } else if (map && record.coordinate) {
+      showStreetMap(false);
       map.focus(record.coordinate, record.id);
       if (!embedded && window.matchMedia('(max-width: 650px)').matches) {
         document.getElementById('map').scrollIntoView({ block: 'nearest' });
@@ -202,6 +226,7 @@
 
   function focusDestination() {
     if (!map || !destination) return;
+    showStreetMap(false);
     Promise.resolve(map.showDestination(destination)).catch(function () {
       mapStatus.textContent = '地图暂时无法移动到目的地，附近列表仍可查看。';
     });
