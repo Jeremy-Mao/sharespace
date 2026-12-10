@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f0f5fd">
+  <title>上海停车地图 · ShareSpace</title>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="shanghai.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html"><span class="brand-icon" aria-hidden="true">P</span><span>ShareSpace</span></a>
+    <a class="button secondary" href="index.html">返回预约首页</a>
+  </header>
+  <main>
+    <section class="intro">
+      <div>
+        <p class="place">上海 <span aria-hidden="true">/</span> 徐汇区</p>
+        <h1>上海停车地图</h1>
+        <p>查看徐汇区错峰共享停车场、公开收费和共享时段。</p>
+      </div>
+      <div class="map-note"><b>真实场库 · 模拟预约</b><span>每个场库设置 1 个演示名额，真实余位未知。</span></div>
+    </section>
+
+    <form id="filters" class="filters" role="search" aria-label="筛选停车场">
+      <label class="search">搜索停车场<input name="query" type="search" placeholder="名称或地址"></label>
+      <label>行政区<select name="district" id="district-filter"><option value="">全部收录地区</option></select></label>
+      <label>临停上限（元/小时）<input name="price" type="number" min="0" step="0.5" placeholder="不限"></label>
+      <label>直线距离<select name="radius"><option value="">不限</option><option value="1000">1 公里内</option>
+        <option value="3000">3 公里内</option><option value="5000">5 公里内</option></select></label>
+      <label>排序<select name="sort"><option value="distance">距离最近</option><option value="hourly">临停价格最低</option>
+        <option value="monthly">月租最低</option><option value="time">最早可模拟预约</option></select></label>
+      <div class="time-filters">
+        <label>停车日期<input type="date" name="date"></label>
+        <label>开始时间<select name="start"></select></label>
+        <label>结束时间<select name="end"></select></label>
+        <button type="button" id="clear-time" class="button secondary">清除时段</button>
+      </div>
+      <p class="filter-note" id="filter-note" role="status">距离以地图参考点计算；时段筛选依据清单和放假安排推算。</p>
+    </form>
+
+    <div class="workspace">
+      <section class="map-panel" aria-label="上海底图与停车场价格标记">
+        <div class="map-toolbar">
+          <button id="show-xuhui" class="button secondary" type="button">徐汇区</button>
+          <button id="show-shanghai" class="button secondary" type="button">全上海</button>
+          <button id="update-reference" class="button secondary" type="button">以地图中心算距离</button>
+        </div>
+        <div id="map" aria-label="可拖动及缩放的上海地图"></div>
+        <p class="map-status" id="map-status" role="status">正在加载底图。</p>
+        <p class="map-selection" id="map-selection" aria-live="polite" hidden></p>
+      </section>
+
+      <section class="results" id="results" aria-labelledby="results-heading">
+        <div class="results-head">
+          <h2 id="results-heading">错峰停车场</h2>
+          <p id="result-count" role="status"></p>
+        </div>
+        <div id="lot-list"></div>
+      </section>
+    </div>
+    <footer>场库数据为 2026-12-09 公开资料快照，实际收费、签约及余量以「上海停车」和场库公告为准。
+      <a href="https://sh.bendibao.com/traffic/2026129/310813.shtm">查看清单来源</a>
+      <a href="https://www.shanghai.gov.cn/nw17239/20250825/eb3602385d8b4019b037941c1ae7b07a.html">查看徐汇区政府公告</a>
+      <a href="https://www.openstreetmap.org/copyright">坐标 © OpenStreetMap contributors</a>
+    </footer>
+  </main>
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="data.js"></script>
+  <script src="catalog/xuhui.js"></script>
+  <script src="catalog/xuhui-coordinates.js"></script>
+  <script src="parking-catalog.js"></script>
+  <script src="booking.js"></script>
+  <script src="map-providers.js"></script>
+  <script src="shanghai.js"></script>
+</body>
+</html>
