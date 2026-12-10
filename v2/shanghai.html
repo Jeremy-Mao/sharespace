@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f0f5fd">
   <title>上海停车地图 · ShareSpace</title>
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="shanghai.css">
+  <link rel="stylesheet" href="shanghai.css?v=destination2">
 </head>
 <body>
   <header class="site-header">
@@ -34,10 +34,10 @@
           <option value="1000">1 公里</option><option value="3000" selected>3 公里</option>
           <option value="5000">5 公里</option><option value="10000">10 公里</option>
         </select></label>
-        <button class="button" type="submit">找附近车位</button>
+        <button class="button" type="submit" disabled>找附近车位</button>
       </form>
       <div class="destination-feedback">
-        <button id="destination-example" class="button secondary" type="button">试搜源深体育中心</button>
+        <button id="destination-example" class="button secondary" type="button" disabled>试搜源深体育中心</button>
         <p id="destination-status" role="status">可输入上海的公共场馆、商场或街道。</p>
       </div>
       <ul id="destination-matches" hidden aria-label="选择目的地"></ul>
@@ -96,6 +96,6 @@
   <script src="destination-search.js"></script>
   <script src="booking.js"></script>
   <script src="map-providers.js"></script>
-  <script src="shanghai.js"></script>
+  <script src="shanghai.js?v=destination2"></script>
 </body>
 </html>
