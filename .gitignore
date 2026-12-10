@@ -9,6 +9,7 @@ credentials.json
 secrets.json
 cloud-config.js
 map-config.local.json
+google-maps-config.json
 
 node_modules/
 dist/

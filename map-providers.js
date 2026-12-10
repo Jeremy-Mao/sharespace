@@ -42,203 +42,127 @@
     return Number.isFinite(record.hourlyCny) ? '¥' + record.hourlyCny + '/h' : '价格未知';
   }
 
-  function leaflet(container, selectRecord, status) {
-    var L = global.L;
-    var map = L.map(container, { minZoom: 8, maxZoom: 19, scrollWheelZoom: false })
-      .setView(xuhui, districtZoom(container));
-    L.control.scale({ imperial: false }).addTo(map);
-    map.attributionControl.addAttribution('&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>');
-    status('正在加载站内上海底图。');
-    fetch('./catalog/shanghai-basemap.json').then(function (response) {
-      if (!response.ok) throw new Error('Shanghai basemap not available');
-      return response.json();
-    }).then(function (data) {
-      var pane = 'shanghai-basemap';
-      map.createPane(pane).style.zIndex = 250;
-      var renderer = L.canvas({ pane: pane, padding: 0.2 });
-      var styles = { water: { color: '#81bde9', weight: 4 },
-        primary: { color: '#b38b52', weight: 2 }, secondary: { color: '#9aadc3', weight: 1.2 } };
-      var basemap = L.layerGroup();
-      Object.keys(styles).forEach(function (group) {
-        L.polyline(data.lines[group], Object.assign({
-          renderer: renderer, interactive: false, pane: pane
-        }, styles[group])).addTo(basemap);
-      });
-      data.labels.forEach(function (entry) {
-        var label = document.createElement('span');
-        label.textContent = entry[2];
-        L.marker(entry.slice(0, 2), { interactive: false, keyboard: false, pane: pane,
-          icon: L.divIcon({ className: 'base-map-label', html: label, iconSize: [85, 18], iconAnchor: [42, 9] })
-        }).addTo(basemap);
-      });
-      basemap.addTo(map);
-      status('站内上海底图 · 显示主要道路、河流和停车点。');
-    }).catch(function () {
-      status('站内底图暂不可用，停车点与列表仍可查看。');
-    });
-    var markers = new Map();
-    var layer = L.layerGroup().addTo(map);
-    var destinationMarker;
-    return {
-      setRecords: function (records) {
-        layer.clearLayers();
-        markers.clear();
-        var zoom = map.getZoom();
-        markerGroups(records, zoom).forEach(function (group) {
-          var record = group[0], label = markerLabel(group);
-          var marker = L.marker(record.coordinate, {
-            title: label.title,
-            icon: L.divIcon({ className: markerClass(record, label),
-              html: label.text, iconSize: [76, 27], iconAnchor: [38, 13] })
-          }).on('click', function () {
-            if (label.cluster) map.setView(record.coordinate, Math.min(streetZoom, zoom + 2), { animate: false });
-            else selectRecord(record.id);
-          }).addTo(layer);
-          if (!label.cluster) markers.set(record.id, marker);
-        });
-      },
-      zoom: function () { return map.getZoom(); },
-      onZoom: function (handler) { map.on('zoomend', handler); },
-      highlight: function (id) {
-        markers.forEach(function (marker, key) {
-          if (marker.getElement()) marker.getElement().classList.toggle('is-selected', key === id);
-          marker.setZIndexOffset(key === id ? 1000 : 0);
-        });
-      },
-      focus: function (coordinate) { map.setView(coordinate, Math.max(map.getZoom(), 15), { animate: false }); },
-      showDestination: function (place) {
-        if (destinationMarker) destinationMarker.remove();
-        destinationMarker = L.circleMarker(place.coordinate, { radius: 8, weight: 3, color: '#fff',
-          fillColor: '#ad3e1a', fillOpacity: 1, interactive: false }).addTo(map);
-        map.setView(place.coordinate, 14, { animate: false });
-      },
-      clearDestination: function () { if (destinationMarker) destinationMarker.remove(); },
-      showDistrict: function () { map.setView(xuhui, districtZoom(container), { animate: false }); },
-      showCity: function () { map.setView(shanghai, 9, { animate: false }); },
-      referencePoint: function () { return map.getCenter(); }
-    };
+  async function loadConfig() {
+    var response = await fetch('./google-maps-config.json');
+    if (!response.ok) throw new Error('Google Maps browser configuration missing');
+    var config = await response.json();
+    if (!config.browserKey || !config.mapId) throw new Error('Google Maps browser configuration incomplete');
+    return config;
   }
 
-  function loadAmap(config) {
-    var proxy = new URL(config.serviceHost, global.location.href);
-    if (!config.webKey || proxy.protocol !== 'https:' || !proxy.pathname.endsWith('/_AMapService')) {
-      throw new Error('AMap configuration requires a Web JS API key and an HTTPS /_AMapService endpoint');
-    }
-    global._AMapSecurityConfig = { serviceHost: proxy.href };
-    var url = new URL('https://webapi.amap.com/maps');
-    url.searchParams.set('v', '2.0');
-    url.searchParams.set('key', config.webKey);
+  function loadGoogle(config, onAuthFailure) {
     return new Promise(function (resolve, reject) {
       var script = document.createElement('script');
-      var timer = setTimeout(function () { script.remove(); reject(new Error('AMap timeout')); }, 8000);
+      var url = new URL('https://maps.googleapis.com/maps/api/js');
+      url.search = new URLSearchParams({ key: config.browserKey, callback: 'ssGoogleMapsReady',
+        loading: 'async', v: 'weekly', language: 'zh-CN', region: 'CN', auth_referrer_policy: 'origin' });
+      var timer = setTimeout(function () { finish(new Error('Google Maps loading timeout')); }, 10000);
+      var settled = false;
       function finish(error) {
+        if (settled) return;
+        settled = true;
         clearTimeout(timer);
-        if (error) reject(error);
-        else resolve(global.AMap);
+        delete global.ssGoogleMapsReady;
+        if (error) {
+          script.remove();
+          reject(error);
+        } else {
+          resolve(global.google.maps);
+        }
       }
-      script.onload = function () { finish(global.AMap ? null : new Error('AMap SDK unavailable')); };
-      script.onerror = function () { finish(new Error('AMap script could not be loaded')); };
+      global.ssGoogleMapsReady = function () { finish(); };
+      global.gm_authFailure = function () {
+        var error = new Error('Google Maps authorization failed');
+        finish(error);
+        onAuthFailure();
+      };
+      script.addEventListener('error', function () { finish(new Error('Google Maps network error')); });
+      script.async = true;
       script.src = url.href;
       document.head.append(script);
     });
   }
 
-  function toGcj02(AMap, points) {
-    if (!points.length) return Promise.resolve([]);
-    return new Promise(function (resolve, reject) {
-      var timer = setTimeout(function () { reject(new Error('AMap WGS84 conversion timeout')); }, 6000);
-      AMap.convertFrom(points.map(function (point) { return [point.lng, point.lat]; }), 'gps', function (status, result) {
-        clearTimeout(timer);
-        if (status !== 'complete' || !result.locations || result.locations.length !== points.length) {
-          reject(new Error('AMap WGS84 conversion unavailable'));
-        } else resolve(result.locations);
-      });
-    });
-  }
-
-  async function amap(container, selectRecord, status, records, config) {
-    var AMap = await loadAmap(config);
-    var located = records.filter(function (record) { return record.coordinate; });
-    var points = located.map(function (record) { return record.coordinate; });
-    var coordinates = [xuhui, shanghai, ...points];
-    var positions = [];
-    for (var offset = 0; offset < coordinates.length; offset += 40) {
-      positions.push(...await toGcj02(AMap, coordinates.slice(offset, offset + 40)));
+  async function open(container, selectRecord, status) {
+    var config = await loadConfig();
+    var unavailable = '谷歌地图暂不可用，仍可查看停车场列表和模拟预约。';
+    var failed = false;
+    function showFailure() {
+      failed = true;
+      container.hidden = true;
+      status(unavailable, true);
     }
-    var positionsById = new Map(located.map(function (record, index) { return [record.id, positions[index + 2]]; }));
-    var map = new AMap.Map(container, { zoom: districtZoom(container), center: positions[0], viewMode: '2D', scrollWheel: false });
-    var markers = [], individualMarkers = new Map();
-    var destinationMarker, destinationRevision = 0;
-    status('高德地图 · 图钉坐标已转换为高德坐标系。');
+    var maps = await loadGoogle(config, showFailure);
+    var libraries = await Promise.all([maps.importLibrary('maps'), maps.importLibrary('marker')]);
+    if (failed) throw new Error('Google Maps authorization failed');
+
+    var map = new libraries[0].Map(container, {
+      center: xuhui, zoom: districtZoom(container), mapId: config.mapId,
+      minZoom: 8, maxZoom: 19, isFractionalZoomEnabled: false,
+      gestureHandling: 'cooperative', streetViewControl: false, mapTypeControl: false
+    });
+    var AdvancedMarkerElement = libraries[1].AdvancedMarkerElement;
+    var markers = [];
+    var individualMarkers = new Map();
+    var destinationMarker;
+
+    function clearDestination() {
+      if (destinationMarker) destinationMarker.map = null;
+    }
+
+    status('正在加载谷歌地图。');
+    var renderTimeout = setTimeout(showFailure, 18000);
+    maps.event.addListenerOnce(map, 'tilesloaded', function () {
+      clearTimeout(renderTimeout);
+      if (!failed) status('谷歌地图 · 价格与共享时段来自 ShareSpace 收录资料。');
+    });
+
     return {
-      setRecords: function (entries) {
-        if (markers.length) map.remove(markers);
+      setRecords: function (records) {
+        markers.forEach(function (marker) { marker.map = null; });
         markers = [];
         individualMarkers.clear();
         var zoom = map.getZoom();
-        markerGroups(entries, zoom).forEach(function (group) {
+        markerGroups(records, zoom).forEach(function (group) {
           var record = group[0], label = markerLabel(group);
-          var position = positionsById.get(record.id);
-          if (!position) return;
-          var element = document.createElement('button');
-          element.type = 'button';
+          var element = document.createElement('span');
           element.className = markerClass(record, label);
           element.textContent = label.text;
-          element.setAttribute('aria-label', label.title);
-          element.addEventListener('click', function () {
-            if (label.cluster) map.setZoomAndCenter(Math.min(streetZoom, zoom + 2), position);
+          var marker = new AdvancedMarkerElement({
+            map: map,
+            position: record.coordinate,
+            title: label.title,
+            gmpClickable: true,
+            anchorTop: '-50%'
+          });
+          marker.append(element);
+          marker.addEventListener('gmp-click', function () {
+            if (label.cluster) map.moveCamera({ center: record.coordinate, zoom: Math.min(streetZoom, zoom + 2) });
             else selectRecord(record.id);
           });
-          var marker = new AMap.Marker({ position: position, content: element, anchor: 'center', title: label.title });
           markers.push(marker);
           if (!label.cluster) individualMarkers.set(record.id, { marker: marker, element: element });
-          map.add(marker);
         });
       },
       zoom: function () { return map.getZoom(); },
-      onZoom: function (handler) { map.on('zoomend', handler); },
+      onZoom: function (handler) { map.addListener('zoom_changed', handler); },
       highlight: function (id) {
         individualMarkers.forEach(function (entry, key) {
           entry.element.classList.toggle('is-selected', key === id);
-          entry.marker.setzIndex(key === id ? 200 : 100);
+          entry.marker.zIndex = key === id ? 1000 : 0;
         });
       },
-      focus: function (_, id) {
-        var position = positionsById.get(id);
-        if (position) map.setZoomAndCenter(Math.max(map.getZoom(), 15), position);
+      focus: function (coordinate) { map.moveCamera({ center: coordinate, zoom: Math.max(map.getZoom(), 15) }); },
+      showDestination: function (place) {
+        clearDestination();
+        destinationMarker = new AdvancedMarkerElement({ map: map, position: place.coordinate, title: place.name, zIndex: 2000 });
+        map.moveCamera({ center: place.coordinate, zoom: streetZoom });
       },
-      showDestination: async function (place) {
-        var revision = ++destinationRevision;
-        var converted = await toGcj02(AMap, [place.coordinate]);
-        if (revision !== destinationRevision) return;
-        if (destinationMarker) map.remove(destinationMarker);
-        destinationMarker = new AMap.Marker({ position: converted[0], title: place.name, zIndex: 250 });
-        map.add(destinationMarker);
-        map.setZoomAndCenter(streetZoom, converted[0]);
-      },
-      clearDestination: function () {
-        destinationRevision++;
-        if (destinationMarker) map.remove(destinationMarker);
-        destinationMarker = null;
-      },
-      showDistrict: function () { map.setZoomAndCenter(districtZoom(container), positions[0]); },
-      showCity: function () { map.setZoomAndCenter(9, positions[1]); }
+      clearDestination: clearDestination,
+      showDistrict: function () { map.moveCamera({ center: xuhui, zoom: districtZoom(container) }); },
+      showCity: function () { map.moveCamera({ center: shanghai, zoom: 9 }); },
+      referencePoint: function () { return map.getCenter().toJSON(); }
     };
-  }
-
-  async function open(container, selectRecord, status, records) {
-    if (new URLSearchParams(global.location.search).get('map') === 'amap') {
-      try {
-        var response = await fetch('./map-config.local.json');
-        if (!response.ok) throw new Error('AMap configuration missing');
-        return await amap(container, selectRecord, status, records, await response.json());
-      } catch (error) {
-        status('高德尚未配置或加载失败，正在切换到站内底图。');
-      }
-    }
-    if (global.L) return leaflet(container, selectRecord, status);
-    status('地图组件未加载，停车场列表仍可使用。');
-    return null;
   }
 
   global.SSMapProviders = { open: open, xuhui: xuhui, shanghai: shanghai, streetZoom: streetZoom };

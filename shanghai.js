@@ -12,13 +12,7 @@
   var mapStatus = document.getElementById('map-status');
   var mapDensity = document.getElementById('map-density');
   var selection = document.getElementById('map-selection');
-  var parkingModeButton = document.getElementById('parking-map-mode');
-  var streetModeButton = document.getElementById('street-map-mode');
-  var parkingMap = document.getElementById('map');
-  var streetMap = document.getElementById('street-map');
-  var parkingMapTools = document.getElementById('parking-map-tools');
-  var parkingMapInfo = document.getElementById('parking-map-info');
-  var streetMapInfo = document.getElementById('street-map-info');
+  var mapContainer = document.getElementById('map');
   var referenceButton = document.getElementById('update-reference');
   var filterNote = document.getElementById('filter-note');
   var destinationForm = document.getElementById('destination-form');
@@ -34,6 +28,7 @@
   var referenceLabel = '徐汇地图初始中心';
   var selectedId = null;
   var map = null;
+  var requestedArea = null;
   var results = [];
 
   function escape(text) {
@@ -161,21 +156,6 @@
       (record.coordinate ? rateLabel(record) + ' · ' + record.coordinate.precision : '坐标未知') : '';
   }
 
-  function showStreetMap(show) {
-    parkingModeButton.setAttribute('aria-pressed', String(!show));
-    streetModeButton.setAttribute('aria-pressed', String(show));
-    parkingMapTools.hidden = show;
-    parkingMapInfo.hidden = show;
-    parkingMap.inert = show;
-    streetMap.hidden = !show;
-    streetMapInfo.hidden = !show;
-    if (show && !streetMap.hasAttribute('src')) streetMap.src = streetMap.dataset.src;
-  }
-
-  parkingModeButton.addEventListener('click', function () { showStreetMap(false); });
-  streetModeButton.addEventListener('click', function () { showStreetMap(true); });
-  if (params.get('view') === 'street') showStreetMap(true);
-
   function select(id, viaMarker) {
     selectedId = id;
     highlight();
@@ -185,10 +165,9 @@
       var card = list.querySelector('[data-lot="' + CSS.escape(id) + '"]');
       if (card) card.scrollIntoView({ block: 'nearest' });
     } else if (map && record.coordinate) {
-      showStreetMap(false);
       map.focus(record.coordinate, record.id);
       if (!embedded && window.matchMedia('(max-width: 650px)').matches) {
-        document.getElementById('map').scrollIntoView({ block: 'nearest' });
+        mapContainer.scrollIntoView({ block: 'nearest' });
       }
     }
   }
@@ -226,7 +205,6 @@
 
   function focusDestination() {
     if (!map || !destination) return;
-    showStreetMap(false);
     Promise.resolve(map.showDestination(destination)).catch(function () {
       mapStatus.textContent = '地图暂时无法移动到目的地，附近列表仍可查看。';
     });
@@ -321,10 +299,12 @@
   }
 
   document.getElementById('show-xuhui').addEventListener('click', function () {
+    requestedArea = 'district';
     resetMapArea('310104', providers.xuhui, '徐汇地图中心');
     if (map) map.showDistrict();
   });
   document.getElementById('show-shanghai').addEventListener('click', function () {
+    requestedArea = 'city';
     resetMapArea('', providers.shanghai, '上海地图中心');
     if (map) map.showCity();
   });
@@ -357,15 +337,22 @@
   window.addEventListener('storage', function (event) { if (event.key === data.STORAGE_KEY) render(); });
   referenceButton.disabled = true;
   render();
-  providers.open(document.getElementById('map'), function (id) { select(id, true); }, function (text) {
+  providers.open(mapContainer, function (id) { select(id, true); }, function (text, failed) {
     mapStatus.textContent = text;
-  }, catalog.records).then(function (provider) {
+    if (failed) {
+      map = null;
+      referenceButton.disabled = true;
+      mapDensity.textContent = '';
+    }
+  }).then(function (provider) {
     map = provider;
-    if (map) map.onZoom(renderMarkers);
-    referenceButton.disabled = !map || !map.referencePoint;
+    if (!destination && requestedArea === 'city') map.showCity();
+    map.onZoom(renderMarkers);
+    referenceButton.disabled = false;
     render();
     focusDestination();
   }).catch(function () {
-    mapStatus.textContent = '底图暂不可用，仍可查看场库清单和模拟预约。';
+    mapContainer.hidden = true;
+    mapStatus.textContent = '谷歌地图暂不可用，仍可查看场库清单和模拟预约。';
   });
 })();
