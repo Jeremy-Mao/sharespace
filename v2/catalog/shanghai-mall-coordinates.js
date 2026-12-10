@@ -104,5 +104,61 @@ Object.assign(window.SSParkingCoordinates ??= {}, {
     "crs": "WGS84",
     "precision": "商场参考点",
     "url": "https://www.openstreetmap.org/way/298481570"
+  },
+  "310115-public-fuhui": {
+    "lat": 31.206539,
+    "lng": 121.5412021,
+    "crs": "WGS84",
+    "precision": "商场参考点",
+    "url": "https://www.openstreetmap.org/way/615490960"
+  },
+  "310106-public-hkri-taikoo-hui": {
+    "lat": 31.230843,
+    "lng": 121.4585642,
+    "crs": "WGS84",
+    "precision": "商场参考点",
+    "url": "https://www.openstreetmap.org/way/1157366233"
+  },
+  "310106-public-kerry-centre": {
+    "lat": 31.2259121,
+    "lng": 121.4446186,
+    "crs": "WGS84",
+    "precision": "商场参考点",
+    "url": "https://www.openstreetmap.org/way/255636963"
+  },
+  "310109-public-north-bund-raffles": {
+    "lat": 31.254708,
+    "lng": 121.5028936,
+    "crs": "WGS84",
+    "precision": "商场参考点",
+    "url": "https://www.openstreetmap.org/way/442978946"
+  },
+  "310110-public-hopson-one": {
+    "lat": 31.3018312,
+    "lng": 121.513717,
+    "crs": "WGS84",
+    "precision": "商场参考点",
+    "url": "https://www.openstreetmap.org/way/441927387"
+  },
+  "310107-public-changfeng-joy-city": {
+    "lat": 31.224578,
+    "lng": 121.3905997,
+    "crs": "WGS84",
+    "precision": "商场参考点",
+    "url": "https://www.openstreetmap.org/way/489487495"
+  },
+  "310104-public-caohejing-incity": {
+    "lat": 31.1640508,
+    "lng": 121.3953665,
+    "crs": "WGS84",
+    "precision": "商场参考点",
+    "url": "https://www.openstreetmap.org/way/1194236666"
+  },
+  "310101-public-bfc": {
+    "lat": 31.2282271,
+    "lng": 121.4938583,
+    "crs": "WGS84",
+    "precision": "商场参考点",
+    "url": "https://www.openstreetmap.org/way/520214805"
   }
 });
