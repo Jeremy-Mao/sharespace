@@ -231,6 +231,17 @@ class GateHandler(Handler):
         self.wfile.write(content)
 
     def dispatch(self, db, path, data):
+        if path == "api/login" and self.command == "POST" and self.server.demo:
+            login = str(data.get("username", "")).strip().lower()
+            aliases = {"pro": ("pro123", "property", "Property2026"),
+                       "own": ("own123", "owner01", "Owner2026")}
+            if login in aliases:
+                short_password, username, password = aliases[login]
+                if data.get("password") != short_password:
+                    raise RequestError("账号或密码不正确。", 401)
+                data = {"username": username, "password": password}
+            elif login in ("property", "owner01"):
+                raise RequestError("请用新版课堂演示账号 pro 或 own 登录。", 401)
         if path in ("api/login", "api/logout"):
             return super().dispatch(db, path, data)
         identity, _ = self.identity(db)

@@ -4,7 +4,7 @@ ShareSpace 是 Agent AI 课程的社区共享停车演示项目，包含停车�
 
 ## 青禾小区 · 门岗手机版
 
-运行 `python neighborhood/gate.py --demo`，访问 [门岗手机版](http://127.0.0.1:8768/)。这版使用独立 SQLite 数据库和 25 个演示车位。物业演示账号为 `property` / `Property2026`，业主演示账号为 `owner01` / `Owner2026`。
+运行 `python neighborhood/gate.py --demo`，访问 [门岗手机版](http://127.0.0.1:8768/)，也可打开 [GitHub Pages 课堂演示](https://jeremy-mao.github.io/sharespace/mobile/)。本地服务使用独立 SQLite 数据库，GitHub Pages 版本在当前浏览器保存演示数据。物业演示账号为 `pro` / `pro123`，业主演示账号为 `own` / `own123`。
 
 1. 物业登入后看全日排期与连续可用时长，在车位库核对归属与共享授权。业主只需维护每周固定开放时段，或登记整段出游日期。
 2. 物业打开「到场派位」，录入示例车牌 `DEMO001`、预计 90 分钟，勾选现场已核对车位为空并确认。访客可凭停车码查看凭证。
