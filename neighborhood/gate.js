@@ -3,7 +3,7 @@
 const content = document.getElementById("gate-content");
 const nav = document.getElementById("gate-nav");
 const state = {
-  site: null, dashboard: null, board: "live", zone: "all", openSpot: null,
+  site: null, dashboard: null, board: "map", zone: "A", openSpot: null,
   arrival: { plate: "", minutes: 90, building: 0, spot: "" }, ticket: null, month: "", report: null,
 };
 const money = (cents) => "¥" + (cents / 100).toFixed(2);
@@ -91,6 +91,60 @@ function physicalActions(spot) {
   </div>`;
 }
 
+function spotKind(spot) {
+  if (spot.physical === "occupied") return "occupied";
+  if (spot.physical === "clearing" || (spot.until && spot.physical === "unknown")) return "review";
+  return spot.until && spot.physical === "empty" ? "free" : "closed";
+}
+
+function slotMap(spots) {
+  const selected = spots.find((spot) => spot.id === state.openSpot) || spots.find((spot) => spotKind(spot) === "free") || spots[0];
+  const map = (zone) => {
+    const group = spots.filter((spot) => spot.zone === zone);
+    return group.length ? `<div class="map-zone">
+      <h3>${zone} 区 <small>${group[0].building} 号楼旁</small></h3>
+      <div class="slot-grid">${group.map((spot) => {
+        const kind = spotKind(spot);
+        return `<button type="button" class="slot ${kind}" data-map-spot="${spot.id}"
+          aria-pressed="${selected?.id === spot.id}" aria-label="${spot.id}，${spotStatus(spot)[0]}">
+          <span class="slot-icon" aria-hidden="true"></span><strong>${spot.id}</strong>
+        </button>`;
+      }).join("")}</div></div>` : "";
+  };
+  return `<section class="panel map-panel" aria-label="车位分区图">
+    ${map("A")}${map("B")}
+    <div class="map-lane"><span>西门入口</span><span>主车道</span><span>东门出口</span></div>
+    ${map("C")}
+    <div class="map-legend"><span class="free">可派</span><span class="occupied">在停</span><span class="review">待核实或清场</span><span class="closed">未开放</span></div>
+    ${selected ? `<div class="map-selection">
+      <div class="line-item"><h2>${selected.id} <small>· ${selected.building} 号楼旁</small></h2>
+      <strong class="state ${spotStatus(selected)[1]}">${spotStatus(selected)[0]}</strong></div>
+      ${selected.until ? `<p class="muted">共享至 ${time(selected.until)}</p>` : ""}
+      ${physicalActions(selected)}
+    </div>` : ""}
+  </section>`;
+}
+
+function boardTasks(dashboard) {
+  const clearing = dashboard.spots.filter((spot) => spot.physical === "clearing");
+  const overdue = dashboard.visits.filter((visit) => !visit.exit && visit.planned < dashboard.now);
+  const unpaid = dashboard.visits.filter((visit) => visit.exit && !visit.paid);
+  const tasks = [
+    ...clearing.map((spot) => ({ title: `${spot.id} · 清场复核`,
+      text: dashboard.now < spot.clear_after ? `${clock(spot.clear_after)} 后可验空` : "缓冲已结束，可现场验空", spot: spot.id })),
+    ...overdue.map((visit) => ({ title: `${visit.spot} · 停车超时`, text: `预计 ${clock(visit.planned)} 驶离` })),
+    ...unpaid.map((visit) => ({ title: `${visit.spot} · 待缴费`, text: `待收 ${money(visit.total)}` })),
+  ];
+  return `<section class="panel task-panel" aria-labelledby="gate-task-title">
+    <div class="line-item"><h2 id="gate-task-title">待处理</h2><span class="count-chip">${tasks.length} 项</span></div>
+    ${tasks.length ? tasks.map((task) => `<div class="task-row">
+      <div><strong>${task.title}</strong><small>${task.text}</small></div>
+      ${task.spot ? `<button type="button" class="secondary" data-task-spot="${task.spot}">看车位</button>`
+        : '<a href="#orders">看停车单</a>'}
+    </div>`).join("") : '<p class="muted">暂时没有超时、待缴费或待复核事项。</p>'}
+  </section>`;
+}
+
 function timeline(spots) {
   const midnight = today() + "T00:00:00+08:00";
   const left = (value) => Math.max(0, Math.min(1440, minutesApart(midnight, value)));
@@ -120,22 +174,31 @@ function timeline(spots) {
 function liveBoard() {
   const dashboard = state.dashboard;
   const spots = dashboard.spots.filter((spot) => state.zone === "all" || state.zone === spot.zone);
-  const counts = spots.filter((spot) => spot.physical === "empty" && spot.until).length;
-  return `${banner("车位看板", `${time(dashboard.now)} · ${counts} 个已验空且在开放时段`)}
-    <div class="line-item"><div class="pill-row">
+  const free = dashboard.spots.filter((spot) => spotKind(spot) === "free").length;
+  const occupied = dashboard.spots.filter((spot) => spotKind(spot) === "occupied").length;
+  const review = dashboard.spots.filter((spot) => spotKind(spot) === "review").length;
+  return `<section class="board-heading"><div><p class="eyebrow">${time(dashboard.now)}</p><h1>车位总览</h1></div>
+    <span class="count-chip">${dashboard.spots.length} 个车位</span></section>
+    <div class="board-metrics" aria-label="小区车位状态">
+      <div><strong>${free}</strong><span>当前可派</span></div><div><strong>${occupied}</strong><span>车辆在停</span></div>
+      <div><strong>${review}</strong><span>待核实或清场</span></div>
+    </div>
+    <div class="line-item"><div class="pill-row view-tabs">
+      <button type="button" class="secondary" data-board="map" aria-pressed="${state.board === "map"}">车位图</button>
       <button type="button" class="secondary" data-board="live" aria-pressed="${state.board === "live"}">连续可用</button>
       <button type="button" class="secondary" data-board="timeline" aria-pressed="${state.board === "timeline"}">全日排期</button>
     </div><a href="#registry">车位库</a></div>
     <div class="pill-row" aria-label="车位分区">${["all", "A", "B", "C"].map((zone) =>
       `<button type="button" class="secondary" data-zone="${zone}" aria-pressed="${state.zone === zone}">${zone === "all" ? "全部" : zone + " 区"}</button>`).join("")}</div>
-    ${state.board === "timeline" ? timeline(spots) : `<div class="stack">${spots.map((spot) => {
+    ${state.board === "map" ? slotMap(spots) : state.board === "timeline" ? timeline(spots) : `<div class="stack">${spots.map((spot) => {
       const [text, css] = spotStatus(spot);
       return `<details class="panel" data-spot-detail="${spot.id}" ${state.openSpot === spot.id ? "open" : ""}>
         <summary><strong>${spot.id}</strong><span class="state ${css}">${text}</span></summary>
         <p>${spot.zone} 区 · ${spot.building} 号楼旁${spot.until ? " · 共享至 " + time(spot.until) : ""}</p>
         ${physicalActions(spot)}
       </details>`;
-    }).join("")}</div>`}`;
+    }).join("")}</div>`}
+    ${boardTasks(dashboard)}`;
 }
 
 function candidates() {
@@ -249,6 +312,7 @@ function reportPage() {
     ${report ? `<article class="panel stack">
       <div class="line-item"><h2>${report.month} 月账单</h2><strong>${report.final ? "已结算" : "待结算"}</strong></div>
       ${property ? `<div class="line-item"><span>实收 · ${report.visits} 笔</span><strong>${money(report.revenue)}</strong></div>
+      ${report.revenue > 0 ? `<div class="settlement-bar" aria-hidden="true"><span style="width:${100 * report.pool / report.revenue}%"></span></div>` : ""}
       <div class="line-item"><span>业主分红池（70%）</span><strong>${money(report.pool)}</strong></div>
       <div class="line-item"><span>物业收入（30%）</span><strong>${money(report.property)}</strong></div>`
       : `<div class="line-item"><span>我的开放时长</span><strong>${label(own?.minutes || 0)}</strong></div>
@@ -388,11 +452,20 @@ content.addEventListener("submit", async (event) => {
 content.addEventListener("click", async (event) => {
   const button = event.target.closest("button");
   if (!button || button.disabled) return;
-  const { board, zone, mutation, spot, state: physical, code, minutes } = button.dataset;
-  if (board || zone) {
+  const { board, zone, mapSpot, taskSpot, mutation, spot, state: physical, code, minutes } = button.dataset;
+  if (board || zone || mapSpot || taskSpot) {
     if (board) state.board = board;
     if (zone) state.zone = zone;
+    if (mapSpot) state.openSpot = mapSpot;
+    if (taskSpot) {
+      state.board = "map";
+      state.zone = state.dashboard.spots.find((item) => item.id === taskSpot).zone;
+      state.openSpot = taskSpot;
+    }
     render();
+    if (mapSpot || taskSpot) {
+      content.querySelector(`[data-map-spot="${mapSpot || taskSpot}"]`)?.focus();
+    }
     return;
   }
   if (!mutation) return;
