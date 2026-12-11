@@ -108,11 +108,13 @@
     const now = iso(db.now);
     if (route === "site") return { demo: true, identity, now };
     if (route === "login") {
-      const name = data.username.trim().toLowerCase();
-      const role = name === "property" && data.password === "Property2026" ? "property"
-        : owners.includes(name) && data.password === "Owner2026" ? "owner" : null;
-      if (!role) fail("账号或密码不正确。");
-      const user = { name, role };
+      const login = String(data.username ?? "").trim().toLowerCase();
+      const demos = { pro: ["pro123", "property", "property"], own: ["own123", "owner01", "owner"] };
+      const demo = Object.hasOwn(demos, login) ? demos[login] : null;
+      const user = demo && data.password === demo[0] ? { name: demo[1], role: demo[2] }
+        : login !== "owner01" && owners.includes(login) && data.password === "Owner2026"
+          ? { name: login, role: "owner" } : null;
+      if (!user) fail("账号或密码不正确。");
       sessionStorage.setItem(sessionKey, JSON.stringify(user));
       return { identity: user };
     }

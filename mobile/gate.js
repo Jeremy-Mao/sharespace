@@ -277,8 +277,8 @@ function accountPage() {
       <label>账号<input name="username" autocomplete="username" required></label>
       <label>密码<input name="password" type="password" autocomplete="current-password" required></label>
       <button type="submit">登录</button>
-      <details><summary>课堂演示账号</summary><p>物业 <code>property</code> / <code>Property2026</code></p>
-      <p>业主 <code>owner01</code> / <code>Owner2026</code></p></details>
+      ${state.site.demo ? `<details><summary>课堂演示账号</summary><p>物业 <code>pro</code> / <code>pro123</code></p>
+      <p>业主 <code>own</code> / <code>own123</code></p></details>` : ""}
     </form>`;
 }
 
