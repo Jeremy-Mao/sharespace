@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parent
 CHINA = timezone(timedelta(hours=8))
 MAX_MINUTES = 24 * 60
 HOURLY_RATE = 1000
-ASSETS = {"": "index.html", "index.html": "index.html", "app.js": "app.js", "style.css": "style.css"}
+ASSETS = {"": "index.html", "index.html": "index.html", "app.js": "app.js", "sharespace.png": "sharespace.png", "style.css": "style.css"}
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (name TEXT PRIMARY KEY, secret TEXT NOT NULL, role TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS sessions (
@@ -230,9 +230,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         file = HERE / ASSETS[path]
         content = file.read_bytes()
-        mime = {".html": "text/html", ".css": "text/css", ".js": "text/javascript"}[file.suffix]
+        mime = {".png": "image/png", ".html": "text/html", ".css": "text/css", ".js": "text/javascript"}[file.suffix]
         self.send_response(200)
-        self.send_header("Content-Type", mime + "; charset=utf-8")
+        self.send_header("Content-Type", mime if file.suffix == ".png" else mime + "; charset=utf-8")
         self.send_header("Content-Length", str(len(content)))
         self.end_headers()
         self.wfile.write(content)

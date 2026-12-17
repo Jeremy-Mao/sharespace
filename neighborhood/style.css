@@ -36,7 +36,11 @@ label small { font-weight: 400; }
 .site-header { background: var(--white); border-bottom: 1px solid var(--line); }
 .header-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 18px; padding-block: 10px; }
 .brand { display: flex; align-items: center; gap: 9px; font-size: 1.2rem; font-weight: 800; letter-spacing: -.04em; text-decoration: none; }
-.logo { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--green); color: white; }
+/* Show the illustration above the wordmark, which is already set as text in the header. */
+.logo {
+  flex: none; width: 46px; height: 42px; border-radius: 10px;
+  background: #eee8dd url("sharespace.png") 40.5% 23% / 164% auto no-repeat;
+}
 nav { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 20px; }
 nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; color: var(--muted); font-size: .9rem; }
 nav a[aria-current="page"] { color: var(--green); font-weight: 750; text-decoration: underline; text-underline-offset: 6px; }
