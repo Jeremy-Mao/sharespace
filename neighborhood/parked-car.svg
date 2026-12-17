@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="car" viewBox="0 0 30 54" aria-hidden="true">
+<rect x="2" y="1" width="26" height="52" rx="10" fill="#f6f5ee" stroke="#829093"/>
+<path d="M4 16Q15 8 26 16L23 23Q15 20 7 23ZM5 40Q15 44 25 40L23 46Q15 49 7 46ZM4 19 6 25V38L4 40ZM26 19 24 25V38L26 40Z" fill="#23363d"/>
+<path d="M8 24V38H22V24Z" fill="#ffffff40"/>
+<path d="M3 45 8 50M27 45 22 50" stroke="#e55b43" stroke-width="2"/>
+<path d="M4 21H0m26 0h4" stroke="#50616a" stroke-width="3"/>
+<path d="M6 6L10 4M20 4L24 6" stroke="white" stroke-width="2"/>
+</svg>

@@ -14,6 +14,7 @@ from parking import (
 
 
 ASSETS = {"": "gate.html", "gate.html": "gate.html", "gate.js": "gate.js", "gate.css": "gate.css",
+          "qinghe.svg": "qinghe.svg", "parked-car.svg": "parked-car.svg",
           "sharespace.png": "sharespace.png", "style.css": "style.css", "intro-ad.js": "intro-ad.js", "intro-ad.mp4": "intro-ad.mp4"}
 BUFFER = 10
 OWNER_PERCENT = 70
@@ -223,7 +224,7 @@ class GateHandler(Handler):
         target = HERE / ASSETS[path]
         content = target.read_bytes()
         self.send_response(200)
-        mime = {".png": "image/png", ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".mp4": "video/mp4"}[target.suffix]
+        mime = {".svg": "image/svg+xml", ".png": "image/png", ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".mp4": "video/mp4"}[target.suffix]
         self.send_header("Content-Type", mime if target.suffix in (".mp4", ".png") else mime + "; charset=utf-8")
         self.send_header("Cache-Control", "no-cache")
         self.send_header("Content-Length", str(len(content)))

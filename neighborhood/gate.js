@@ -47,16 +47,39 @@ function page() {
   return "ticket";
 }
 
+const glyph = {
+  user: "M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0",
+  copy: "M9 9h11v12H9z M15 6V3H4v12h2",
+ pin:'M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ car:'M3 17v3h3v-3h12v3h3v-8l-2-2-2-6H7l-2 6-2 2z M5 10h14 M6 14h2m8 0h2',
+ lot:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+ home:'M3 10 12 3l9 7v11h-6v-8H9v8H3z',
+ arrow:'M4 12h16m-6-6 6 6-6 6',back:'M20 12H4m6-6-6 6 6 6',right:'m9 5 7 7-7 7',close:'m6 6 12 12M18 6 6 18',
+ route:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16',
+ help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 4 2.8q-1 .3-1 2.2m0 3v.2',
+ fee:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M8 7l4 5 4-5m-8 5h8m-8 3h8m-4-3v6',
+ ticket:'M2 5h20v4a3 3 0 0 0 0 6v4H2v-4a3 3 0 0 0 0-6z M15 5v2m0 4v2m0 4v2',
+ clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 6v6l4 2',
+ check:'M5 12l5 5 9-10',gate:'M4 21V4h16v17M1 21h22M7 9h10M9 21v-6h6v6'
+};
+const icon=k=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" aria-hidden="true"><path d="'+glyph[k]+'"/></svg>';
+
+
 function chrome() {
   const kind = role();
   const items = kind === "property"
-    ? [["home", "▦", "车位看板"], ["arrival", "⊕", "到场派位"], ["orders", "▤", "停车单"], ["report", "￥", "月结"], ["account", "◉", "我的"]]
+    ? [["home", "lot", "车位看板"], ["arrival", "car", "到场派位"], ["orders", "ticket", "停车单"], ["report", "fee", "月结"], ["account", "user", "我的"]]
     : kind === "owner"
-      ? [["home", "▦", "我的车位"], ["report", "￥", "收益"], ["account", "◉", "我的"]]
-      : [["ticket", "▤", "停车凭证"], ["account", "◉", "业主 / 物业"]];
-  document.getElementById("role-label").textContent = { property: "物业门岗", owner: "车位业主", visitor: "访客" }[kind];
-  nav.innerHTML = items.map(([id, mark, title]) => `<a href="#${id}" ${page() === id ? 'aria-current="page"' : ""}>
-    <span class="nav-mark" aria-hidden="true">${mark}</span>${title}</a>`).join("");
+      ? [["home", "home", "我的车位"], ["report", "fee", "收益"], ["account", "user", "我的"]]
+      : [["ticket", "car", "访客停车"], ["account/property", "lot", "物业门岗"], ["account/owner", "home", "业主中心"]];
+  const current = kind === "visitor" && page() === "account" ? "account/" + loginRole() : page();
+  document.getElementById("role-label").innerHTML = kind === "visitor" ? icon("pin") + "青禾小区" : kind === "owner" ? "车位业主" : "物业门岗";
+  nav.innerHTML = items.map(([id, mark, title]) => `<a href="#${id}" ${current === id ? 'aria-current="page"' : ""}>
+    ${icon(mark)}${title}</a>`).join("");
+}
+
+function loginRole() {
+  return location.hash === "#account/owner" ? "owner" : "property";
 }
 
 function status(text = "", error = false) {
@@ -93,7 +116,8 @@ function physicalActions(spot) {
 
 function spotKind(spot) {
   if (spot.physical === "occupied") return "occupied";
-  if (spot.physical === "clearing" || (spot.until && spot.physical === "unknown")) return "review";
+  if (spot.physical === "clearing" || (spot.enabled && spot.until && spot.physical === "unknown")) return "review";
+  if (!spot.enabled) return "closed";
   return spot.until && spot.physical === "empty" ? "free" : "closed";
 }
 
@@ -103,19 +127,20 @@ function slotMap(spots) {
     const group = spots.filter((spot) => spot.zone === zone);
     return group.length ? `<div class="map-zone">
       <h3>${zone} 区 <small>${group[0].building} 号楼旁</small></h3>
-      <div class="slot-grid">${group.map((spot) => {
+      <div class="slot-grid">${group.map((spot, index) => {
         const kind = spotKind(spot);
-        return `<button type="button" class="slot ${kind}" data-map-spot="${spot.id}"
+        return `${index === 5 ? '<div class="map-lane">西门 <span>⟶</span> 东门</div>' : ""}<button type="button" class="slot ${kind}" data-map-spot="${spot.id}"
           aria-pressed="${selected?.id === spot.id}" aria-label="${spot.id}，${spotStatus(spot)[0]}">
-          <span class="slot-icon" aria-hidden="true"></span><strong>${spot.id}</strong>
+          ${kind === "occupied" ? '<img src="parked-car.svg" alt="在停">' : ""}
+          <strong>${spot.id}</strong>
+          ${kind === "occupied" ? "" : `<small>${kind === "free" ? "可派" : kind === "closed" ? "未开放" : spot.physical === "clearing" ? "清场中" : "待核实"}</small>`}
         </button>`;
       }).join("")}</div></div>` : "";
   };
   return `<section class="panel map-panel" aria-label="车位分区图">
     ${map("A")}${map("B")}
-    <div class="map-lane"><span>西门入口</span><span>主车道</span><span>东门出口</span></div>
     ${map("C")}
-    <div class="map-legend"><span class="free">可派</span><span class="occupied">在停</span><span class="review">待核实或清场</span><span class="closed">未开放</span></div>
+
     ${selected ? `<div class="map-selection">
       <div class="line-item"><h2>${selected.id} <small>· ${selected.building} 号楼旁</small></h2>
       <strong class="state ${spotStatus(selected)[1]}">${spotStatus(selected)[0]}</strong></div>
@@ -177,11 +202,13 @@ function liveBoard() {
   const free = dashboard.spots.filter((spot) => spotKind(spot) === "free").length;
   const occupied = dashboard.spots.filter((spot) => spotKind(spot) === "occupied").length;
   const review = dashboard.spots.filter((spot) => spotKind(spot) === "review").length;
+  const percent = Math.round(100 * free / (dashboard.spots.length || 1));
   return `<section class="board-heading"><div><p class="eyebrow">${time(dashboard.now)}</p><h1>车位总览</h1></div>
     <span class="count-chip">${dashboard.spots.length} 个车位</span></section>
     <div class="board-metrics" aria-label="小区车位状态">
+      <div class="share-ring" style="--percent:${percent}%" aria-label="可派占比 ${percent}%"><b>${percent}%</b></div>
       <div><strong>${free}</strong><span>当前可派</span></div><div><strong>${occupied}</strong><span>车辆在停</span></div>
-      <div><strong>${review}</strong><span>待核实或清场</span></div>
+      <div><strong>${review}</strong><span>待核实 / 清场</span></div>
     </div>
     <div class="line-item"><div class="pill-row view-tabs">
       <button type="button" class="secondary" data-board="map" aria-pressed="${state.board === "map"}">车位图</button>
@@ -198,6 +225,7 @@ function liveBoard() {
         ${physicalActions(spot)}
       </details>`;
     }).join("")}</div>`}
+    <a href="#arrival" class="primary-link">${icon("car")} 到场派位</a>
     ${boardTasks(dashboard)}`;
 }
 
@@ -238,19 +266,25 @@ function arrivalPage() {
 function orderState(visit) {
   if (visit.paid) return "已缴费";
   if (visit.exit) return "待缴费";
-  return state.dashboard && visit.planned < state.dashboard.now ? "在停 · 已超预计" : "在停";
+  return !visit.sample && state.dashboard && visit.planned < state.dashboard.now ? "在停 · 已超预计" : "在停";
 }
 
 function orderView(visit, property = false) {
-  return `<article class="panel stack">
-    <div class="line-item"><h2>${visit.spot} · ${escape(visit.plate)}</h2><strong class="state">${orderState(visit)}</strong></div>
-    <p>${time(visit.entry)} 入场 · ${visit.exit ? time(visit.exit) + " 离场" : "预计 " + clock(visit.planned) + " 离场"}</p>
+  return `<article class="panel stack parking-order">
+    ${property ? `<div class="line-item"><h2>${visit.spot} · ${escape(visit.plate)}</h2><strong class="state">${orderState(visit)}</strong></div>` : ""}
+    <div class="line-item"><span class="muted">入场时间</span><strong>${time(visit.entry)}</strong></div>
+    <div class="line-item"><span class="muted">${visit.exit ? "离场时间" : "预计离场"}</span><strong>${time(visit.exit || visit.planned)}</strong></div>
     ${visit.exit ? `<p>实停 ${label(minutesApart(visit.entry, visit.exit))} · <strong class="fee">${money(visit.total)}</strong></p>` : ""}
-    <small>停车码</small><code class="ticket-code">${escape(visit.code)}</code>
+    <div class="code-box">
+      <div class="line-item"><strong>停车码</strong>
+        <button type="button" class="flat" data-copy>${icon("copy")} 复制停车码</button>
+      </div>
+      <code class="ticket-code">${escape(visit.code)}</code>
+    </div>
+    ${property ? `<a class="receipt-link" href="${receiptLink(visit.code)}">查看访客凭证 ${icon("arrow")}</a>` : ""}
     <div class="actions">
-      ${property && !visit.exit ? `<button type="button" data-mutation="exit" data-code="${visit.code}">确认驶离并出账</button>` : ""}
-      ${visit.exit && !visit.paid ? `<button type="button" data-mutation="pay" data-code="${visit.code}">${property ? "现场模拟收款" : "模拟缴费"}</button>` : ""}
-      ${property ? `<a href="${receiptLink(visit.code)}">查看访客凭证</a>` : ""}
+      ${property && !visit.exit ? `<button type="button" data-mutation="exit" data-code="${escape(visit.code)}">确认驶离并出账</button>` : ""}
+      ${visit.exit && !visit.paid ? `<button type="button" data-mutation="pay" data-code="${escape(visit.code)}">${property ? "现场模拟收款" : "模拟缴费"}</button>` : ""}
     </div>
   </article>`;
 }
@@ -266,14 +300,26 @@ function demoClock() {
 function ordersPage() {
   const visits = state.dashboard.visits;
   return `${banner("停车单", "现场登记、离场出账、模拟收款")}
+    ${visits.length ? orderView(visits[0], true) : ""}
     ${demoClock()}
-    ${visits.length ? visits.map((visit) => orderView(visit, true)).join("") : '<p class="panel muted">还没有到场登记。</p>'}`;
+    ${visits.length ? visits.slice(1).map((visit) => orderView(visit, true)).join("") : '<p class="panel muted">还没有到场登记。</p>'}`;
 }
 
 function ownerPage() {
-  return `${banner("我的车位", "设置每周固定空闲时间与节假日整段开放。")}
+  const share = state.ownerSummary;
+  return `<h1>我的车位</h1>
+    <a href="#report" class="earnings">
+      <div class="line-item"><b>${Number(today().slice(5, 7))} 月预计分红</b><span>收益明细 ›</span></div>
+      <strong>${share ? money(share.amount) : "—"}</strong>
+      <div class="line-item"><span>累计开放 ${share ? label(share.minutes) : "—"}</span><span>共 ${state.dashboard.spots.length} 个车位</span></div>
+    </a>
+    <div class="line-item"><h2>共享安排</h2><small>每周通勤 · 节假日出游</small></div>
     ${state.dashboard.spots.map((spot) => `<details class="panel" data-spot-detail="${spot.id}" ${state.openSpot === spot.id ? "open" : ""}>
-      <summary><strong>${spot.id} · ${spot.building} 号楼旁</strong><small>${spot.enabled ? "已授权" : "未授权"}</small></summary>
+      <summary class="owner-summary"><strong>${spot.id}</strong><span>
+        ${spot.enabled && spot.days ? hm(spot.opens) + " – " + hm(spot.closes) : spot.enabled ? "未设置每周共享" : "未授权"}
+        <small>${spot.enabled && spot.days ? "周" + [...spot.days].map(day => "一二三四五六日"[day]).join("、") : ""}
+          ${spot.enabled && spot.trip_start ? " 出游 " + spot.trip_start + " 至 " + spot.trip_end : ""}</small>
+      </span></summary>
       ${!spot.enabled ? "<p>请联系物业确认共享授权。</p>" : `<form class="gate-form" data-form="rule" data-spot="${spot.id}">
         <fieldset class="weekdays"><legend>每周重复</legend>${[..."一二三四五六日"].map((day, i) =>
           `<label class="check"><input type="checkbox" name="day" value="${i}" ${spot.days.includes(i) ? "checked" : ""}>${day}</label>`).join("")}</fieldset>
@@ -324,21 +370,65 @@ function reportPage() {
     </article>` : ""}`;
 }
 
+function lookupTicket(code) {
+  if (state.site.demo && code === "6285") {
+    return { sample: true, code, spot: "B-04", plate: "•••001", entry: "2026-12-11T09:00", planned: "2026-12-11T11:00" };
+  }
+  return api("ticket", { code });
+}
+
 function ticketPage() {
-  return `${banner("访客停车凭证", "到达小区后，请到西门门岗登记。")}
-    <form class="panel gate-form" data-form="ticket">
-      <label>停车码<input name="code" autocomplete="off" placeholder="输入门岗提供的停车码" required value="${escape(state.ticket?.code)}"></label>
-      <button type="submit">查本次停车</button>
-    </form>${state.ticket ? orderView(state.ticket) : ""}`;
+  const visit = state.ticket;
+  if (visit) return `
+    <div class="line-item"><a href="#ticket" class="receipt-link">${icon("back")} 查询其他停车码</a>
+    ${role() === "property" ? '<a href="#orders">返回停车单</a>' : ""}</div>
+    <div class="earnings">
+      <div class="line-item"><b>${visit.sample ? "示例凭证 · 不计入账单" : "青禾小区 · 西门"}</b>
+      <span>${visit.sample ? "在停" : orderState(visit)}</span></div>
+      <strong>${visit.spot}</strong>
+      <div class="line-item"><span>${escape(visit.plate)}</span><span>10 元 / 小时</span></div>
+    </div>
+    ${orderView(visit)}
+    ${visit.sample ? '<p class="muted">6285 仅供试用。查询本次停车，请使用门岗派位后生成的停车码。</p>' :
+      !visit.exit ? '<p class="muted">驶离时由物业确认停车时长，按实际时长模拟缴费。</p>' : ""}`;
+  return `<section class="welcome">
+      <img src="qinghe.svg" width="390" height="278" alt="绿色轿车驶过青禾小区西门">
+      <div><h1>欢迎来到青禾</h1><p>先到西门登记，领取停车码</p></div>
+    </section>
+    <form class="panel gate-form lookup" data-form="ticket">
+      <div class="line-item"><h2>我的停车凭证</h2>
+      ${state.site.demo ? `<a href="#ticket/6285" class="receipt-link">试用 6285 ${icon("right")}</a>` : ""}</div>
+      <label class="code-input">${icon("ticket")}<input name="code" aria-label="停车码" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="输入门岗提供的停车码" required></label>
+      <button type="submit">查看停车凭证 ${icon("arrow")}</button>
+    </form>
+    <div class="help-links">
+      ${[["route","停车指南"],["fee","收费标准"],["help","停车码在哪"]].map(([key,text]) =>
+        `<button type="button" class="flat" data-help="${key}"><span>${icon(key)}</span>${text}</button>`).join("")}
+    </div>
+    <dialog id="gate-help"><form method="dialog" class="stack"><h2></h2><p></p><button type="submit">知道了</button></form></dialog>`;
+}
+
+function showHelp(key) {
+  const local = window.gateDemoRequest ? "网页演示数据只在本机保存，请在登记时使用的同一浏览器查询。" : "";
+  const info = {
+    route: ["停车指南", "到西门后报车牌和预计停留时长。门岗核实空位并派位后，用停车码查询凭证。离场前请联系门岗确认时长。"],
+    fee: ["收费标准", "每小时 10 元，按实际停车分钟数计费。例：停 90 分钟为 15 元。所有付款均为模拟。"],
+    help: ["停车码在哪？", "物业确认入场后生成停车码，请向西门门岗领取。物业可在「停车单」中按车牌找到这笔记录，点「复制停车码」或「查看访客凭证」。" + local]
+  };
+  const dialog = document.getElementById("gate-help");
+  dialog.querySelector("h2").textContent = info[key][0];
+  dialog.querySelector("p").textContent = info[key][1];
+  dialog.showModal();
 }
 
 function accountPage() {
   if (state.site.identity) return `${banner("我的", escape(state.site.identity.name))}
     <div class="panel stack"><a href="#ticket">打开访客凭证</a>
     <button type="button" class="secondary" data-mutation="logout">退出登录</button></div>`;
-  return `${banner("业主 / 物业登录", "访客凭停车码查看本次停车。")}
+  const property = loginRole() === "property";
+  return `${banner(property ? "物业门岗登录" : "业主登录", property ? "到场派位、查看停车码与离场结算" : "设置共享时段，查看本月分红")}
     <form class="panel gate-form" data-form="login">
-      <label>账号<input name="username" autocomplete="username" required></label>
+      <label>账号<input name="username" value="${state.site.demo ? (property ? "pro" : "own") : ""}" autocomplete="username" required></label>
       <label>密码<input name="password" type="password" autocomplete="current-password" required></label>
       <button type="submit">登录</button>
       ${state.site.demo ? `<details><summary>课堂演示账号</summary><p>物业 <code>pro</code> / <code>pro123</code></p>
@@ -350,27 +440,34 @@ function render() {
   const pages = { home: role() === "owner" ? ownerPage : liveBoard, arrival: arrivalPage,
     orders: ordersPage, report: reportPage, registry: registryPage, ticket: ticketPage, account: accountPage };
   chrome();
+  content.classList.toggle("landing", page() === "ticket" && !state.ticket);
   content.innerHTML = `<div class="stack"><p class="message" id="gate-message" role="status"></p>${pages[page()]()}</div>`;
   content.querySelector(".message:empty").style.margin = "0";
 }
 
 async function refresh() {
   if (role() !== "visitor") state.dashboard = await api("dashboard");
+  if (role() === "owner" && page() === "home") {
+    const month = state.dashboard.now.slice(0, 7);
+    state.ownerSummary = (await api("report", { month })).shares[0];
+  }
 }
 
 async function navigate() {
   const currentPage = page();
+  state.ticket = null;
   try {
     await refresh();
     if (currentPage === "ticket") {
       const code = location.hash.slice(1).split("/")[1];
-      if (code && state.ticket?.code !== code) state.ticket = await api("ticket", { code });
+      if (code) state.ticket = await lookupTicket(decodeURIComponent(code));
     }
     if (currentPage === "report") {
       state.month ||= state.dashboard.now.slice(0, 7);
       state.report = await api("report", { month: state.month });
     }
     render();
+    window.scrollTo(0, 0);
   } catch (error) {
     if (state.dashboard || role() === "visitor" || currentPage === "account") render();
     else content.innerHTML = '<p class="message" id="gate-message" role="status"></p>';
@@ -394,8 +491,9 @@ content.addEventListener("input", (event) => {
 });
 
 content.addEventListener("submit", async (event) => {
-  event.preventDefault();
   const form = event.target;
+  if (form.method === "dialog") return;
+  event.preventDefault();
   const values = new FormData(form);
   const action = form.dataset.form;
   const button = event.submitter || form.querySelector('button[type="submit"]');
@@ -411,20 +509,19 @@ content.addEventListener("submit", async (event) => {
       return;
     }
     if (action === "ticket") {
-      state.ticket = await api("ticket", { code: values.get("code") });
-      location.hash = receiptLink(state.ticket.code);
-      render();
+      const ticket = await lookupTicket(values.get("code").trim().toUpperCase());
+      location.hash = receiptLink(ticket.code);
       return;
     }
     if (action === "admit") {
-      const visit = await api("admit", { plate: values.get("plate"), minutes: Number(values.get("minutes")),
+      await api("admit", { plate: values.get("plate"), minutes: Number(values.get("minutes")),
         building: Number(values.get("building")), spot: values.get("spot"), confirmed: values.has("confirmed") });
       state.arrival.plate = "";
       state.ticket = null;
       await refresh();
       location.hash = "orders";
       render();
-      status(`${visit.spot} 已派位，停车码见停车单。`);
+      window.scrollTo(0, 0);
       return;
     }
     if (action === "report") {
@@ -452,6 +549,22 @@ content.addEventListener("submit", async (event) => {
 content.addEventListener("click", async (event) => {
   const button = event.target.closest("button");
   if (!button || button.disabled) return;
+  if (button.dataset.help) return showHelp(button.dataset.help);
+  if (button.hasAttribute("data-copy")) {
+    const node = button.closest(".code-box").querySelector("code");
+    try {
+      await navigator.clipboard.writeText(node.textContent);
+      button.textContent = "已复制";
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      button.textContent = "请长按复制";
+    }
+    return;
+  }
   const { board, zone, mapSpot, taskSpot, mutation, spot, state: physical, code, minutes } = button.dataset;
   if (board || zone || mapSpot || taskSpot) {
     if (board) state.board = board;
@@ -477,6 +590,9 @@ content.addEventListener("click", async (event) => {
       state.site.identity = null;
       state.dashboard = null;
       state.report = null;
+      state.ticket = null;
+      state.ownerSummary = null;
+      location.hash = "ticket";
       state.month = "";
       render();
       return;
