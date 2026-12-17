@@ -75,9 +75,6 @@
     size = size || 20;
     return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[name] || '') + '</svg>';
   }
-  function logoSVG() {
-    return '<svg viewBox="0 0 24 24"><path d="M12 23s8-6.8 8-13A8 8 0 1 0 4 10c0 6.2 8 13 8 13z" fill="#fff"/><text x="12" y="14.4" font-size="11" font-weight="900" text-anchor="middle" fill="#2878F0" font-family="Arial">P</text></svg>';
-  }
   function stars(n) {
     var s = '';
     for (var i = 0; i < 5; i++) {
@@ -308,7 +305,7 @@
       return '<div class="topbar"><button class="back-btn" data-act="back">' + icon('back', 22) + '</button>' +
         '<div class="topbar-title">' + esc(title) + '</div>' + bellButton() + '</div>';
     }
-    return '<div class="topbar"><div class="brand"><div class="brand-logo">' + logoSVG() + '</div>' +
+    return '<div class="topbar"><div class="brand"><div class="brand-logo" aria-hidden="true"></div>' +
       '<div>ShareSpace<small>' + (state.role === 'driver' ? '让每一个闲置车位创造价值' : state.role === 'owner' ? '业主工作台' : '平台运营中心') + '</small></div></div>' +
       bellButton() +
       '<button class="role-pill" data-act="role-open">' + icon('swap', 13) + roleName() + icon('down', 12) + '</button></div>';
@@ -996,7 +993,7 @@
     else if (ui.adminTab === 'messages') content = renderMessages();
     else content = adminContent();
     return '<div class="admin"><aside class="sidebar">' +
-      '<div class="brand"><div class="brand-logo">' + logoSVG() + '</div><div>ShareSpace<small>Property Console</small></div></div>' +
+      '<div class="brand"><div class="brand-logo" aria-hidden="true"></div><div>ShareSpace<small>Property Console</small></div></div>' +
       '<div class="side-nav">' + tabs.map(function (t) {
         return '<button class="' + (ui.adminTab === t.k ? 'on' : '') + '" data-act="admin-tab" data-k="' + t.k + '">' + icon(t.i) + t.n + '</button>';
       }).join('') + '</div>' +

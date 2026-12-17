@@ -56,9 +56,11 @@ svg{display:block}
 }
 .topbar.plain{background:transparent;border-bottom-color:transparent}
 .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;letter-spacing:-.3px;color:var(--navy)}
-.brand-logo{width:32px;height:32px;border-radius:10px;background:linear-gradient(145deg,#4B92FF,#175FD6);
-  display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(40,120,240,.35)}
-.brand-logo svg{width:19px;height:19px}
+/* Show the illustration above the wordmark, which is already set as text in the header. */
+.brand-logo {
+  flex: none; width: 38px; height: 35px; border-radius: 10px;
+  background: #eee8dd url("mobile/sharespace.png") 40.5% 23% / 164% auto no-repeat;
+}
 .brand small{font-size:10px;color:var(--muted);font-weight:600;display:block;letter-spacing:0}
 .topbar-title{font-weight:700;font-size:16px;color:var(--navy);flex:1;text-align:center}
 .icon-btn{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;

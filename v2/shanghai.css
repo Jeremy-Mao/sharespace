@@ -7,7 +7,11 @@ button,a,input,select{touch-action:manipulation}
 :focus-visible{outline:3px solid #3a7de4;outline-offset:3px}
 .site-header{display:flex;align-items:center;justify-content:space-between;padding:14px max(18px,calc((100% - 1360px)/2));background:#fff;border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;color:var(--navy);font-size:19px;font-weight:800;text-decoration:none}
-.brand-icon{display:grid;place-items:center;width:34px;height:34px;background:var(--blue);border-radius:11px;color:white}
+/* Show the illustration above the wordmark, which is already set as text in the header. */
+.brand-icon {
+  flex: none; width: 38px; height: 35px; border-radius: 10px;
+  background: #eee8dd url("../mobile/sharespace.png") 40.5% 23% / 164% auto no-repeat;
+}
 main{max-width:1400px;margin:auto;padding:26px 20px}
 .intro{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
 .intro h1{margin:3px 0 7px;color:var(--navy);font-size:clamp(29px,4vw,43px);line-height:1.2}
