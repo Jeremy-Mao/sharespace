@@ -1,6 +1,7 @@
 """ShareSpace 手机端门岗版。启动方式见 README。"""
 
 import argparse
+import re
 import secrets
 from collections import defaultdict
 from datetime import date, datetime, timedelta
@@ -18,6 +19,7 @@ ASSETS = {"": "gate.html", "gate.html": "gate.html", "gate.js": "gate.js", "gate
           "sharespace.png": "sharespace.png", "style.css": "style.css", "intro-ad.js": "intro-ad.js", "intro-ad.mp4": "intro-ad.mp4"}
 BUFFER = 10
 OWNER_PERCENT = 70
+CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789"
 DEMO_START = datetime(2026, 12, 11, 10, tzinfo=CHINA)
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS gate_clock (id INTEGER PRIMARY KEY, time TEXT NOT NULL);
@@ -141,10 +143,25 @@ def public_visit(visit, property_view=False):
     return result
 
 
+def new_parking_code(db):
+    # Called inside the admission write transaction. Keep historical codes unique too.
+    for _ in range(64):
+        code = "".join(secrets.choice(CODE_ALPHABET) for _ in range(6))
+        if not (any(c.isupper() for c in code) and any(c.islower() for c in code)
+                and any(c.isdigit() for c in code)):
+            continue
+        if not db.execute("SELECT 1 FROM gate_visits WHERE code=?", (code,)).fetchone():
+            return code
+    raise RequestError("暂时无法生成停车码，请重新派位。", 503)
+
+
 def find_visit(db, code):
-    visit = db.execute("SELECT * FROM gate_visits WHERE code=?", (str(code).strip().upper(),)).fetchone()
+    key = str(code).strip()
+    if re.fullmatch(r"[0-9a-fA-F]{24}", key):
+        key = key.upper()  # Legacy parking codes only.
+    visit = db.execute("SELECT * FROM gate_visits WHERE code=?", (key,)).fetchone()
     if visit is None:
-        raise RequestError("未找到停车单，请向物业核对停车码。", 404)
+        raise RequestError("未找到停车单，请核对停车码和字母大小写。", 404)
     return visit
 
 
@@ -391,7 +408,7 @@ class GateHandler(Handler):
             raise RequestError("请核实车位已空，且共享时段覆盖预计停留和清场缓冲。", 409)
         if db.execute("SELECT 1 FROM gate_visits WHERE plate=? AND exit IS NULL", (plate,)).fetchone():
             raise RequestError("这辆车已有进行中的停车单。", 409)
-        code = secrets.token_hex(12).upper()
+        code = new_parking_code(db)
         db.execute("INSERT INTO gate_visits (code,spot,plate,building,entry,planned) VALUES (?,?,?,?,?,?)",
                    (code, spot["id"], plate, building, stamp(now), stamp(planned)))
         db.execute("UPDATE gate_spots SET physical='occupied' WHERE id=?", (spot["id"],))

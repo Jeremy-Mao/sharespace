@@ -94,9 +94,25 @@
       revenue, pool, property: revenue - pool, visits: paid.length, shares };
   }
 
+  function newParkingCode(db) {
+    // Skip 0, 1 and similar looking letters. Require all three character classes.
+    const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+    const random = new Uint32Array(6);
+    for (let attempt = 0; attempt < 64; attempt++) {
+      crypto.getRandomValues(random);
+      const code = Array.from(random, value => alphabet[value % alphabet.length]).join("");
+      if (!/[A-Z]/.test(code) || !/[a-z]/.test(code) || !/[0-9]/.test(code)) continue;
+      if (!db.visits.some(row => row.code === code)) return code;
+    }
+    fail("暂时无法生成停车码，请重新派位。");
+  }
+
   function visitFor(db, code) {
-    const visit = db.visits.find((row) => row.code === String(code).trim().toUpperCase());
-    if (!visit) fail("未找到停车单，请核对停车码。");
+    const input = String(code).trim();
+    // Only historical 24-character hexadecimal codes were case insensitive.
+    const key = /^[0-9a-fA-F]{24}$/.test(input) ? input.toUpperCase() : input;
+    const visit = db.visits.find((row) => row.code === key);
+    if (!visit) fail("未找到停车单，请核对停车码和字母大小写。");
     return visit;
   }
 
@@ -216,7 +232,7 @@
       fail("请验空并确认开放时间覆盖预计停留和清场缓冲。");
     }
     if (db.visits.some((visit) => visit.plate === plate && !visit.exit)) fail("这辆车已有进行中的停车单。");
-    const code = crypto.randomUUID().replaceAll("-", "").slice(0, 24).toUpperCase();
+    const code = newParkingCode(db);
     const visit = { code, plate, spot: spot.id, entry: now, planned: iso(planned), exit: null, paid: null, total: null };
     spot.physical = "occupied";
     db.visits.unshift(visit);

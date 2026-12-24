@@ -69,6 +69,8 @@ body {background:var(--canvas)}
 #gate-help p {line-height:1.8}
 .code-box {background:var(--soft);border-radius:14px;padding:3px 13px 14px}
 .ticket-code {display:block;font:600 clamp(14px,4vw,18px)/1.4 monospace;user-select:all;-webkit-user-select:all}
+.ticket-code.short-code {font-size:1.8rem;letter-spacing:.12em;line-height:1.25;margin-bottom:5px}
+.code-input input,#gate-content .ticket-code {text-transform:none;font-variant-ligatures:none}
 .parking-order .receipt-link {justify-content:center;background:var(--soft);border-radius:12px}
 
 .line-item { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
