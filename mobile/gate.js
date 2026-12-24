@@ -279,7 +279,8 @@ function orderView(visit, property = false) {
       <div class="line-item"><strong>停车码</strong>
         <button type="button" class="flat" data-copy>${icon("copy")} 复制停车码</button>
       </div>
-      <code class="ticket-code">${escape(visit.code)}</code>
+      <code class="ticket-code${visit.code.length === 6 ? " short-code" : ""}">${escape(visit.code)}</code>
+      ${visit.code.length === 6 ? '<small>请按原样输入，区分大小写</small>' : ""}
     </div>
     ${property ? `<a class="receipt-link" href="${receiptLink(visit.code)}">查看访客凭证 ${icon("arrow")}</a>` : ""}
     <div class="actions">
@@ -398,7 +399,8 @@ function ticketPage() {
     <form class="panel gate-form lookup" data-form="ticket">
       <div class="line-item"><h2>我的停车凭证</h2>
       ${state.site.demo ? `<a href="#ticket/6285" class="receipt-link">试用 6285 ${icon("right")}</a>` : ""}</div>
-      <label class="code-input">${icon("ticket")}<input name="code" aria-label="停车码" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="输入门岗提供的停车码" required></label>
+      <label class="code-input">${icon("ticket")}<input name="code" aria-label="停车码" aria-describedby="code-hint" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="输入门岗提供的停车码" required></label>
+      <small id="code-hint">新码为 6 位数字和英文字母，区分大小写。</small>
       <button type="submit">查看停车凭证 ${icon("arrow")}</button>
     </form>
     <div class="help-links">
@@ -509,7 +511,7 @@ content.addEventListener("submit", async (event) => {
       return;
     }
     if (action === "ticket") {
-      const ticket = await lookupTicket(values.get("code").trim().toUpperCase());
+      const ticket = await lookupTicket(values.get("code").trim());
       location.hash = receiptLink(ticket.code);
       return;
     }
